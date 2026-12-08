@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دۆزینەوەی وەستا و کرێکار</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <button id="show-search-btn" type="button">گەڕان</button>
+        <button id="show-register-btn" type="button">تۆمارکردن</button>
+    </header>
+
+    
+
+    <main>
+
+
+            <section id="search-section">
+              <h1>گەڕان</h1>
+              <input id="search-input" type="search" placeholder="ناو، پیشە، یان شار..." />
+              <select id="filter-city">
+                <option value="">هەموو شارەکان</option>
+              </select>
+              <select id="filter-job">
+                <option value="">هەموو پیشەکان</option>
+              </select>
+              <div id="results-list"></div>
+            </section>
+
+
+
+
+       <section id="register-section" hidden>
+      <h1>تۆمارکردن</h1>
+      <form id="register-form">
+        <label for="reg-role">جۆر</label>
+        <select id="reg-role" required>
+          <option value="">هەڵبژێرە</option>
+          <option value="craftsman">وەستا</option>
+          <option value="worker">کرێکار</option>
+        </select>
+
+        <label for="reg-name">ناو</label>
+        <input id="reg-name" type="text" placeholder="ناو" required />
+
+        <label for="reg-city">شار</label>
+        <select id="reg-city" required>
+          <option value="">هەڵبژێرە</option>
+        </select>
+
+        <label for="reg-job">پیشە</label>
+        <select id="reg-job" required>
+          <option value="">هەڵبژێرە</option>
+        </select>
+
+        <label for="reg-phone">ژمارەی مۆبایل</label>
+        <input id="reg-phone" type="tel" placeholder="0770..." required />
+
+        <label for="reg-description">وەسف لەسەر خۆت</label>
+        <textarea id="reg-description" rows="3" placeholder="کورتەیەک لەسەر کارەکەت..."></textarea>
+
+        <button type="submit">ناردن</button>
+      </form>
+    </section>
+
+
+    </main>
+
+    <footer>
+
+    </footer>
+    <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./js/supabase.js"></script>
+    
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+ok thanks  how about this  
+ok now i have this ,,,,,,,
+
+
+   <section id="search-section">
+              <h1>گەڕان</h1>
+              <input id="search-input" type="search" placeholder="ناو، پیشە، یان شار..." />
+              <select id="filter-city">
+                <option value="">هەموو شارەکان</option>
+              </select>
+              <select id="filter-job">
+                <option value="">هەموو پیشەکان</option>
+              </select>
+              <div id="results-list"></div>
+     </section>
+
+look at this section i want to have  two options one for craftsman and one for the workers when a user needs to search for crafts man his search would be for craftsman and when wants to find workers be able to search and filter for them also ....
+i want it to  search  and filter be like live search and filter i mean write a letter and shows you the options fo city and also for job types...also  i want you to add the info the user searchs for from the  database and the info from registeration
+can you help me simply

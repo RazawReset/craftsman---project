@@ -1,0 +1,1 @@
+//this is folanguage changes between kurdish english and arabic and ku is default
