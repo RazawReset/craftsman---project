@@ -16,6 +16,9 @@ const suggestionsList = document.getElementById("suggestions-list");
 const cityFilter = document.getElementById("filter-city");
 const jobFilter = document.getElementById("filter-job");
 
+// Profiles available for search suggestions
+let allProfiles = [];
+
 
 
 // ==================================
@@ -124,16 +127,17 @@ async function loadProfiles() {
 
     console.log(profiles);
 
+    allProfiles = profiles;
 
-    // ==================================
-    // 3. FILTER PROFILES
-    // ==================================
 
+    
     // ==================================
-    // 3. FILTER PROFILES
+    // FILTER PROFILES
     // ==================================
 
     const selectedRole = roleFilter.value;
+    const selectedCity = cityFilter.value;
+    const selectedJob = jobFilter.value;
     const searchText = searchInput.value.trim().toLowerCase();
 
     const filteredProfiles = profiles.filter(function(profile) {
@@ -142,11 +146,19 @@ async function loadProfiles() {
         const matchesRole =
             selectedRole === "" || profile.role === selectedRole;
 
-        // Get the Kurdish names of the city and profession
+        // Check the selected city
+        const matchesCity =
+            selectedCity === "" || profile.city === selectedCity;
+
+        // Check the selected profession
+        const matchesJob =
+            selectedJob === "" || profile.job === selectedJob;
+
+        // Get Kurdish city and profession names
         const cityName = getCityName(profile.city).toLowerCase();
         const jobName = getJobName(profile.job).toLowerCase();
 
-        // Check the name, city, and profession
+        // Check the search box
         const matchesSearch =
             searchText === "" ||
             profile.name.toLowerCase().includes(searchText) ||
@@ -155,8 +167,10 @@ async function loadProfiles() {
             profile.city.toLowerCase().includes(searchText) ||
             profile.job.toLowerCase().includes(searchText);
 
-        return matchesRole && matchesSearch;
+        // All selected filters must match
+        return matchesRole && matchesCity && matchesJob && matchesSearch;
     });
+
 
 
 
@@ -199,6 +213,11 @@ roleFilter.addEventListener("change", function() {
 
 });
 
+// When the user changes the city
+cityFilter.addEventListener("change", loadProfiles);
+
+// When the user changes the profession
+jobFilter.addEventListener("change", loadProfiles);
 
 // ==================================
 // 6. START THE SEARCH SYSTEM
@@ -243,46 +262,84 @@ searchInput.addEventListener("input", function() {
 // 8. SHOW SEARCH SUGGESTIONS
 // ==================================
 
+
 function showSuggestions(searchText) {
 
     // Empty the old suggestions
     suggestionsList.innerHTML = "";
 
-    // Get all professions
+    // Make the search text lowercase
+    const search = searchText.toLowerCase();
+
+    // Store all matching suggestions here
+    let suggestions = [];
+
+    // ==================================
+    // 1. SUGGEST PEOPLE'S NAMES
+    // ==================================
+
+    for (const profile of allProfiles) {
+
+        if (profile.name.toLowerCase().includes(search)) {
+            suggestions.push(profile.name);
+        }
+    }
+
+
+    // ==================================
+    // 2. SUGGEST CITIES
+    // ==================================
+
+    for (const city of CITIES) {
+
+        if (city.ku.toLowerCase().includes(search)) {
+            suggestions.push(city.ku);
+        }
+    }
+
+
+    // ==================================
+    // 3. SUGGEST PROFESSIONS
+    // ==================================
+
     const allJobs = [...CRAFTSMEN_JOBS, ...WORKERS_JOBS];
 
-    // Find matching professions
-    const matchingJobs = allJobs.filter(function(job) {
+    for (const job of allJobs) {
 
-        return job.en.toLowerCase().includes(searchText.toLowerCase());
+        if (job.ku.toLowerCase().includes(search)) {
+            suggestions.push(job.ku);
+        }
+    }
 
-    });
 
-    // Display matching professions
-    for (const job of matchingJobs) {
+    // ==================================
+    // 4. REMOVE DUPLICATE SUGGESTIONS
+    // ==================================
+
+    const uniqueSuggestions = [...new Set(suggestions)];
+
+
+    // ==================================
+    // 5. DISPLAY SUGGESTIONS
+    // ==================================
+
+    for (const item of uniqueSuggestions) {
 
         const suggestion = document.createElement("div");
 
-        suggestion.textContent = job.en;
+        suggestion.textContent = item;
 
-// When the user clicks a suggestion
-suggestion.addEventListener("click", function() {
+        // Make the suggestion clickable
+        suggestion.addEventListener("click", function() {
 
-    // Put the selected profession in the search box
-    searchInput.value = job.en;
+            searchInput.value = item;
 
-    // Close the suggestions
-    suggestionsList.innerHTML = "";
+            suggestionsList.innerHTML = "";
 
-    loadProfiles();
+            loadProfiles();
 
-});
+        });
 
-suggestionsList.append(suggestion);
+        suggestionsList.append(suggestion);
     }
 }
-
-
-
-
-
