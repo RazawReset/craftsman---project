@@ -210,17 +210,17 @@ if (filteredProfiles.length === 0) {
 
         card.innerHTML = `
             <h3>${profile.name}</h3>
-            <p>Type: ${profile.role}</p>
-            <p>City: ${profile.city}</p>
-            <p>Job: ${profile.job}</p>
-            <p>Phone: ${profile.phone}</p>
-            <a href="tel:${profile.phone}">📞 Call</a>
-            <a href="https://wa.me/${whatsappPhone}" target="_blank">
-            💚 WhatsApp
-            </a>
+           <p>جۆر: ${profile.role === "craftsman" ? "وەستا" : "کرێکار"}</p>
+            <p>شار: ${getCityName(profile.city)}</p>
+            <p>پیشە: ${getJobName(profile.job)}</p>
+            <p>ژمارەی تەلەفۆن: ${profile.phone}</p>
+            <a href="tel:${profile.phone}">📞 پەیوەندی</a>
+           <a href="https://wa.me/${whatsappPhone}" target="_blank">
+            💚 واتساپ
+           </a>
 
             <button class="share-profile-btn" type="button">
-            🔗 Share profile
+            🔗  هاوبەشکردنی پرۆفایل
             </button>
             <p>${profile.description}</p>
         `;
