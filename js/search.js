@@ -121,6 +121,11 @@ fillJobDropdown();
 // ==================================
 
 async function loadProfiles() {
+    
+
+    
+    // Show loading message
+    resultsList.textContent = "تکایە چاوەڕێ بکە...";
 
     // Get profiles from Supabase
     const profiles = await fetchProfiles();
@@ -181,10 +186,27 @@ async function loadProfiles() {
     // Empty the results area
     resultsList.innerHTML = "";
 
+
+// Check if we found any profiles
+if (filteredProfiles.length === 0) {
+
+    const message = document.createElement("p");
+
+    message.textContent = "هیچ ئەنجامێک نەدۆزرایەوە";
+
+    resultsList.append(message);
+
+    return;
+}
+
     // Display each filtered profile
     for (const profile of filteredProfiles) {
 
         const card = document.createElement("div");
+
+        const whatsappPhone = profile.phone
+        .replace(/\D/g, "")
+        .replace(/^0/, "964");
 
         card.innerHTML = `
             <h3>${profile.name}</h3>
@@ -192,8 +214,38 @@ async function loadProfiles() {
             <p>City: ${profile.city}</p>
             <p>Job: ${profile.job}</p>
             <p>Phone: ${profile.phone}</p>
+            <a href="tel:${profile.phone}">📞 Call</a>
+            <a href="https://wa.me/${whatsappPhone}" target="_blank">
+            💚 WhatsApp
+            </a>
+
+            <button class="share-profile-btn" type="button">
+            🔗 Share profile
+            </button>
             <p>${profile.description}</p>
         `;
+        const shareButton = card.querySelector(".share-profile-btn");
+
+shareButton.addEventListener("click", async function() {
+
+    const profileText = `
+        Name: ${profile.name}
+        City: ${profile.city}
+        Job: ${profile.job}
+        Phone: ${profile.phone}
+    `;
+
+    if (navigator.share) {
+        await navigator.share({
+            title: profile.name,
+            text: profileText
+        });
+    } else {
+        await navigator.clipboard.writeText(profileText);
+        alert("Profile copied!");
+    }
+
+});
 
         resultsList.append(card);
     }
@@ -224,6 +276,10 @@ jobFilter.addEventListener("change", loadProfiles);
 // ==================================
 
 loadProfiles();
+// Listen for a new profile registration
+window.addEventListener("profileRegistered", function() {
+    loadProfiles();
+});
 
 
 

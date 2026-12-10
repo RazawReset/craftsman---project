@@ -47,7 +47,7 @@
     <h1>تۆمارکردن</h1>
     <p>بەخێربێیت بۆ بەشی تۆمارکردن!</p>
    
-    <form  id="register-form">
+  <form id="register-form" autocomplete="off">
       <label for="reg-role">جۆر</label>
       <select id="reg-role" required>
       <option value="">هەڵبژێرە</option>
@@ -55,7 +55,7 @@
       <option value="worker">کرێکار</option>
       </select>
       <label for="reg-name">ناو</label>
-        <input id="reg-name" type="text" placeholder="ناو" required />
+        <input id="reg-name" type="text" placeholder="ناو" autocomplete="off" required />
 
         <label for="reg-city">شار</label>
         <select id="reg-city" required>
@@ -69,13 +69,14 @@
         </select>
 
          <label for="reg-phone">ژمارەی مۆبایل</label>
-        <input id="reg-phone" type="tel" placeholder="0770..." required />
+        <input id="reg-phone" type="tel"  placeholder="07701234567"  inputmode="numeric" minlength="11" maxlength="11" pattern="[0-9]{11}"  required />
+
+      
 
         <label for="reg-description">وەسف لەسەر خۆت</label>
         <textarea id="reg-description" rows="3" placeholder="کورتەیەک لەسەر کارەکەت..."></textarea>
         <label for="reg-pin">Pin number</label>
-        <input id="reg-pin" type="password" inputmode="numeric" pattern="[0-9]*" 
-         maxlength="4"   placeholder="enter your password"  required>
+        <input id="reg-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="enter your password" required>
 
          <button type="submit" id="register-submit-btn">
     تۆمارکردن

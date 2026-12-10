@@ -37,3 +37,19 @@ export async function fetchProfiles() {
 
   return data;
 }
+
+//duplicate phone number been prevented
+export async function phoneExists(phone) {
+    const { data, error } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("phone", phone)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Phone check error:", error);
+        return null;
+    }
+
+    return data !== null;
+}
