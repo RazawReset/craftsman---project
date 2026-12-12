@@ -1,4 +1,11 @@
 import { saveProfile, phoneExists } from "./supabase.js";
+import { translations } from "./translations.js";
+
+let currentLanguage = "ku";
+
+window.addEventListener("languageChanged", function(event) {
+    currentLanguage = event.detail;
+});
 
 // 1. Find the registration form
 const registerForm = document.getElementById("register-form");
@@ -29,26 +36,35 @@ registerForm.addEventListener("submit", async function(event) {
     };
 
     // Check if the name is empty
+
+// Check if the name is empty
 if (profileData.name === "") {
-    alert("تکایە ناوت بنووسە!");
+    alert(translations[currentLanguage].nameRequired);
     return;
 }
+
+// Check if the phone number is empty
+if (profileData.phone === "") {
+    alert(translations[currentLanguage].phoneRequired);
+    return;
+}
+
 // Check if the phone number already exists
 const exists = await phoneExists(profileData.phone);
 
 if (exists === null) {
-    alert("هەڵەیەک ڕوویدا! تکایە دووبارە هەوڵ بدەرەوە.");
+    alert(translations[currentLanguage].saveError);
     return;
 }
 
 if (exists === true) {
-    alert("ئەم ژمارەی تەلەفۆنە پێشتر تۆمارکراوە!");
+    alert(translations[currentLanguage].phoneExists);
     return;
 }
                 // 4. Send the information to Supabase
             // Disable the button while saving
            registerButton.disabled = true;
-registerButton.textContent = "چاوەڕێ بکە...";
+registerButton.textContent = translations[currentLanguage].saving;
 
 let savedProfile = null;
 
@@ -62,19 +78,17 @@ try {
 
 } finally {
     registerButton.disabled = false;
-    registerButton.textContent = "تۆمارکردن";
+    registerButton.textContent = translations[currentLanguage].register;
 }
 
 
     // 5. Check whether saving worked
     if (savedProfile === null) {
-        alert("هەڵەیەک ڕوویدا! تکایە دووبارە هەوڵ بدەرەوە.");
+        alert(translations[currentLanguage].saveError);
         return;
     }
 
-    alert("تۆمارکردن بە سەرکەوتوویی تەواو بوو!");
-
-    // Clear the form
+    alert(translations[currentLanguage].success);
     registerForm.reset();
     // Go to the search section
 searchSection.hidden = false;

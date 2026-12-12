@@ -1,6 +1,7 @@
 
 import { fetchProfiles } from "./supabase.js";
 import { CRAFTSMEN_JOBS, WORKERS_JOBS, CITIES } from "./data.js";
+import { translations } from "./translations.js";
 
 
 // ==================================
@@ -18,7 +19,7 @@ const jobFilter = document.getElementById("filter-job");
 
 // Profiles available for search suggestions
 let allProfiles = [];
-
+let currentLanguage = "ku";
 
 
 // ==================================
@@ -32,7 +33,7 @@ function getCityName(cityId) {
         return item.id === cityId;
     });
 
-    return city ? city.ku : "";
+    return city ? city[currentLanguage] : "";
 }
 
 
@@ -45,7 +46,7 @@ function getJobName(jobId) {
         return item.id === jobId;
     });
 
-    return job ? job.ku : "";
+    return job ? job[currentLanguage] : "";
 }
 
 // ==================================
@@ -54,16 +55,22 @@ function getJobName(jobId) {
 
 function fillCityDropdown() {
 
-    // Remove old options, but keep the first option
-    cityFilter.innerHTML = '<option value="">هەموو شارەکان</option>';
+    const words = translations[currentLanguage];
 
-    // Add every city
+    cityFilter.innerHTML = "";
+
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = words.allCities;
+
+    cityFilter.append(firstOption);
+
     for (const city of CITIES) {
 
         const option = document.createElement("option");
 
         option.value = city.id;
-        option.textContent = city.ku;
+        option.textContent = city[currentLanguage];
 
         cityFilter.append(option);
     }
@@ -81,32 +88,36 @@ fillCityDropdown();
 
 function fillJobDropdown() {
 
-    // Keep the first option
-    jobFilter.innerHTML = '<option value="">هەموو پیشەکان</option>';
+    const words = translations[currentLanguage];
 
-    // Read the selected role
+    jobFilter.innerHTML = "";
+
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = words.allJobs;
+
+    jobFilter.append(firstOption);
+
     const selectedRole = roleFilter.value;
 
-    // Choose the correct profession list
     let jobs = [];
 
     if (selectedRole === "craftsman") {
         jobs = CRAFTSMEN_JOBS;
-    } 
+    }
     else if (selectedRole === "worker") {
         jobs = WORKERS_JOBS;
-    } 
+    }
     else {
         jobs = [...CRAFTSMEN_JOBS, ...WORKERS_JOBS];
     }
 
-    // Add the professions
     for (const job of jobs) {
 
         const option = document.createElement("option");
 
         option.value = job.id;
-        option.textContent = job.ku;
+        option.textContent = job[currentLanguage];
 
         jobFilter.append(option);
     }
@@ -125,7 +136,7 @@ async function loadProfiles() {
 
     
     // Show loading message
-    resultsList.textContent = "تکایە چاوەڕێ بکە...";
+    resultsList.textContent = translations[currentLanguage].loadingProfiles;
 
     // Get profiles from Supabase
     const profiles = await fetchProfiles();
@@ -159,18 +170,30 @@ async function loadProfiles() {
         const matchesJob =
             selectedJob === "" || profile.job === selectedJob;
 
-        // Get Kurdish city and profession names
-        const cityName = getCityName(profile.city).toLowerCase();
-        const jobName = getJobName(profile.job).toLowerCase();
+        // Get all language versions of the city
+                    const city = CITIES.find(item => item.id === profile.city);
+
+                    const cityNames = city
+                        ? [city.ku, city.ar, city.en].map(name => name.toLowerCase())
+                        : [];
+
+                    // Get all language versions of the profession
+                    const allJobs = [...CRAFTSMEN_JOBS, ...WORKERS_JOBS];
+
+                    const job = allJobs.find(item => item.id === profile.job);
+
+                    const jobNames = job
+                        ? [job.ku, job.ar, job.en].map(name => name.toLowerCase())
+                        : [];
 
         // Check the search box
-        const matchesSearch =
-            searchText === "" ||
-            profile.name.toLowerCase().includes(searchText) ||
-            cityName.includes(searchText) ||
-            jobName.includes(searchText) ||
-            profile.city.toLowerCase().includes(searchText) ||
-            profile.job.toLowerCase().includes(searchText);
+       const matchesSearch =
+    searchText === "" ||
+    profile.name.toLowerCase().includes(searchText) ||
+    cityNames.some(name => name.includes(searchText)) ||
+    jobNames.some(name => name.includes(searchText)) ||
+    profile.city.toLowerCase().includes(searchText) ||
+    profile.job.toLowerCase().includes(searchText);
 
         // All selected filters must match
         return matchesRole && matchesCity && matchesJob && matchesSearch;
@@ -192,7 +215,7 @@ if (filteredProfiles.length === 0) {
 
     const message = document.createElement("p");
 
-    message.textContent = "هیچ ئەنجامێک نەدۆزرایەوە";
+    message.textContent = translations[currentLanguage].noResults;
 
     resultsList.append(message);
 
@@ -210,17 +233,17 @@ if (filteredProfiles.length === 0) {
 
         card.innerHTML = `
             <h3>${profile.name}</h3>
-           <p>جۆر: ${profile.role === "craftsman" ? "وەستا" : "کرێکار"}</p>
-            <p>شار: ${getCityName(profile.city)}</p>
-            <p>پیشە: ${getJobName(profile.job)}</p>
-            <p>ژمارەی تەلەفۆن: ${profile.phone}</p>
-            <a href="tel:${profile.phone}">📞 پەیوەندی</a>
-           <a href="https://wa.me/${whatsappPhone}" target="_blank">
-            💚 واتساپ
-           </a>
+           <p>${translations[currentLanguage].role}: ${profile.role === "craftsman" ? translations[currentLanguage].craftsman : translations[currentLanguage].worker}</p>
+            <p>${translations[currentLanguage].city}: ${getCityName(profile.city)}</p>
+            <p>${translations[currentLanguage].job}: ${getJobName(profile.job)}</p>
+           <p>${translations[currentLanguage].phone}: ${profile.phone}</p>
+            <a href="tel:${profile.phone}">📞 ${translations[currentLanguage].call}</a>
+                <a href="https://wa.me/${whatsappPhone}" target="_blank">
+                    💚 ${translations[currentLanguage].whatsapp}
+            </a>
 
             <button class="share-profile-btn" type="button">
-            🔗  هاوبەشکردنی پرۆفایل
+             🔗 ${translations[currentLanguage].shareProfile}
             </button>
             <p>${profile.description}</p>
         `;
@@ -348,8 +371,8 @@ function showSuggestions(searchText) {
 
     for (const city of CITIES) {
 
-        if (city.ku.toLowerCase().includes(search)) {
-            suggestions.push(city.ku);
+        if (city[currentLanguage].toLowerCase().includes(search)) {
+         suggestions.push(city[currentLanguage]);
         }
     }
 
@@ -362,9 +385,9 @@ function showSuggestions(searchText) {
 
     for (const job of allJobs) {
 
-        if (job.ku.toLowerCase().includes(search)) {
-            suggestions.push(job.ku);
-        }
+        if (job[currentLanguage].toLowerCase().includes(search)) {
+         suggestions.push(job[currentLanguage]);
+         }
     }
 
 
@@ -399,3 +422,17 @@ function showSuggestions(searchText) {
         suggestionsList.append(suggestion);
     }
 }
+
+
+
+
+// Listen for language changes
+window.addEventListener("languageChanged", function(event) {
+
+    currentLanguage = event.detail;
+
+    fillCityDropdown();
+    fillJobDropdown();
+    loadProfiles();
+
+});
