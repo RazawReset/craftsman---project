@@ -1,4 +1,4 @@
-import { saveProfile, phoneExists } from "./supabase.js";
+import { supabase, saveProfile, phoneExists } from "./supabase.js";
 import { translations } from "./translations.js";
 
 let currentLanguage = "ku";
@@ -20,8 +20,18 @@ registerForm.addEventListener("submit", async function(event) {
     // Stop the page from refreshing
     event.preventDefault();
 
+    // Find the currently signed-in user
+const { data: { user }, error } = await supabase.auth.getUser();
+
+if (error || !user) {
+    alert("Please sign in before registering a profile.");
+    return;
+}
+
+
     // 3. Collect the values from the form
     const profileData = {
+        user_id: user.id,
         role: document.getElementById("reg-role").value,
         name: document.getElementById("reg-name").value.trim(),
         city: document.getElementById("reg-city").value,
@@ -30,10 +40,9 @@ registerForm.addEventListener("submit", async function(event) {
         .replace(/\s/g, "")
         .trim(),
             
-        description: document.getElementById("reg-description").value
-
-        
+        description: document.getElementById("reg-description").value  
     };
+    
 
     // Check if the name is empty
 
@@ -97,5 +106,4 @@ registerSection.hidden = true;
 // Tell the search system that a new profile was registered
 window.dispatchEvent(new Event("profileRegistered"));
 });
-
 

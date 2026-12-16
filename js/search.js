@@ -1,7 +1,8 @@
 
-import { fetchProfiles } from "./supabase.js";
+import { fetchProfiles ,listenForNewProfiles } from "./supabase.js";
 import { CRAFTSMEN_JOBS, WORKERS_JOBS, CITIES } from "./data.js";
 import { translations } from "./translations.js";
+
 
 
 // ==================================
@@ -236,6 +237,27 @@ if (filteredProfiles.length === 0) {
            <p>${translations[currentLanguage].role}: ${profile.role === "craftsman" ? translations[currentLanguage].craftsman : translations[currentLanguage].worker}</p>
             <p>${translations[currentLanguage].city}: ${getCityName(profile.city)}</p>
             <p>${translations[currentLanguage].job}: ${getJobName(profile.job)}</p>
+
+
+            <p>
+    ${
+        profile.is_available
+            ? (
+                currentLanguage === "ku" ? "بەردەستە بۆ کار" :
+                currentLanguage === "ar" ? "متاح للعمل" :
+                "Available for work"
+            )
+            : (
+                currentLanguage === "ku" ? "بەردەست نییە بۆ کار" :
+                currentLanguage === "ar" ? "غير متاح للعمل" :
+                "Not available for work"
+            )
+    }
+</p>
+
+
+
+
            <p>${translations[currentLanguage].phone}: ${profile.phone}</p>
             <a href="tel:${profile.phone}">📞 ${translations[currentLanguage].call}</a>
                 <a href="https://wa.me/${whatsappPhone}" target="_blank">
@@ -433,6 +455,15 @@ window.addEventListener("languageChanged", function(event) {
 
     fillCityDropdown();
     fillJobDropdown();
+    loadProfiles();
+
+});
+
+// Listen for new profiles from Supabase
+listenForNewProfiles((payload) => {
+
+    console.log("Database change detected:", payload.eventType);
+
     loadProfiles();
 
 });

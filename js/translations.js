@@ -17,10 +17,10 @@ export const translations = {
         job: "پیشە",
         phone: "ژمارەی مۆبایل",
         description: "وەسف لەسەر خۆت",
-        pin: "ژمارەی نهێنی",
+        
         namePlaceholder: "ناوی خۆت بنووسە",
         descriptionPlaceholder: "کورتەیەک لەسەر کارەکەت...",
-        pinPlaceholder: "ژمارەی نهێنییەکەت بنووسە",
+       
 
         nameRequired: "تکایە ناوت بنووسە!",
         phoneExists: "ئەم ژمارەی تەلەفۆنە پێشتر تۆمارکراوە!",
@@ -55,10 +55,10 @@ export const translations = {
         job: "المهنة",
         phone: "رقم الهاتف",
         description: "وصف عن نفسك",
-        pin: "الرقم السري",
+        
         namePlaceholder: "اكتب اسمك",
         descriptionPlaceholder: "اكتب نبذة قصيرة عن عملك...",
-        pinPlaceholder: "أدخل رقمك السري",
+        
         nameRequired: "يرجى كتابة اسمك!",
         phoneExists: "رقم الهاتف مسجل مسبقاً!",
         saveError: "حدث خطأ! يرجى المحاولة مرة أخرى.",
@@ -90,10 +90,10 @@ export const translations = {
         job: "Profession",
         phone: "Phone number",
         description: "About yourself",
-        pin: "PIN number",
+        
         namePlaceholder: "Enter your name",
         descriptionPlaceholder: "Write a short description of your work...",
-        pinPlaceholder: "Enter your PIN",
+       
         nameRequired: "Please enter your name!",
         phoneExists: "This phone number is already registered!",
         saveError: "Something went wrong! Please try again.",

@@ -9,24 +9,27 @@
   
 
 <header>
-        <button id="show-search-btn" type="button" data-i18n="search">گەڕان</button>
-
-        <button id="show-register-btn" type="button" data-i18n="register">تۆمارکردن</button>
-
-        <div id="language-buttons">
-          
-    <button type="button" class="language-btn" data-lang="ku">
-        کوردی
+    <button id="show-search-btn" type="button" data-i18n="search">
+        گەڕان
     </button>
 
-    <button type="button" class="language-btn" data-lang="ar">
-        العربية
+    <button id="show-account-btn" type="button">
+        My Account
     </button>
 
-    <button type="button" class="language-btn" data-lang="en">
-        English
-    </button>
-</div>
+    <div id="language-buttons">
+        <button type="button" class="language-btn" data-lang="ku">
+            کوردی
+        </button>
+
+        <button type="button" class="language-btn" data-lang="ar">
+            العربية
+        </button>
+
+        <button type="button" class="language-btn" data-lang="en">
+            English
+        </button>
+    </div>
 </header>
 
  
@@ -60,6 +63,50 @@
      </section>
 
 
+<section id="my-profile-section" hidden>
+
+    <h1>My Profile</h1>
+
+    <div id="my-profile-details"></div>
+
+    <button id="edit-profile-btn" type="button">
+    Edit Profile
+    </button>
+
+    <button id="delete-profile-btn" type="button">
+    Delete My Profile
+</button>
+<button id="sign-out-btn" type="button">
+    Sign Out
+</button>
+
+  
+
+    <form id="edit-profile-form" hidden>
+
+    <label for="edit-name">Name</label>
+    <input id="edit-name" type="text" required>
+
+    <label for="edit-city">City</label>
+    <select id="edit-city" required></select>
+
+    <label for="edit-job">Profession</label>
+    <select id="edit-job" required></select>
+
+    <label for="edit-phone">Phone</label>
+    <input id="edit-phone" type="tel" required>
+
+    <label for="edit-description">Description</label>
+    <textarea id="edit-description"></textarea>
+
+    <button type="submit">Save Changes</button>
+    <button type="button" id="cancel-edit-btn">
+    Cancel
+</button>
+
+</form>
+
+</section>
 
 
 
@@ -82,6 +129,8 @@
       <label for="reg-name" data-i18n="name">ناو</label>
         <input id="reg-name" type="text" placeholder="ناو"  data-i18n-placeholder="namePlaceholder" autocomplete="off" />
 
+
+
         <label for="reg-city" data-i18n="city">شار</label>
         <select id="reg-city" required>
           <option value="">هەڵبژێرە</option>
@@ -93,19 +142,21 @@
           <option value="">هەڵبژێرە</option>
         </select>
 
+
+        
          <label for="reg-phone" data-i18n="phone">ژمارەی مۆبایل</label>
         <input id="reg-phone" type="tel" placeholder="07701234567"
           inputmode="numeric"
-          minlength="11"  maxlength="11" pattern="(?:075(?:[01][0-9]|20)|077(?:[0-7][0-9]|8[01])|078(?:[0-7][0-9]|8[0-8])|0790[1-6])[0-9]{6}"
+          minlength="11"  maxlength="11" pattern="(?:075(?:[01][0-9]|20)|077(?:[0-7][0-9]|8[01])|078(?:[0-7][0-9]|8[0-8])|0nnn790[1-6])[0-9]{6}"
           />
 
       
 
         <label for="reg-description" data-i18n="description">وەسف لەسەر خۆت</label>
         <textarea id="reg-description" rows="3" placeholder="کورتەیەک لەسەر کارەکەت..." data-i18n-placeholder="descriptionPlaceholder"></textarea>
-        <label for="reg-pin" data-i18n="pin">ژمارەی نهێنی</label>
+        
 
-        <input id="reg-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" placeholder="ژمارەی نهێنییەکەت بنووسە" data-i18n-placeholder="pinPlaceholder" required>
+        
 
          <button type="submit" id="register-submit-btn" data-i18n="register">
             تۆمارکردن
@@ -113,12 +164,93 @@
 
     </form>
 
-  </section>
+    </section>
+
+  <section id="account-section" hidden>
+
+    <h1>My Account</h1>
+
+         <div id="account-choices">
+
+    <h2>Welcome!</h2>
+    <p>Choose how you want to continue.</p>
+
+    <button id="show-login-btn" type="button">
+        Sign In
+    </button>
+
+    <button id="show-signup-btn" type="button">
+        Create Account
+    </button>
+
+</div>
+
+
+  <button id="back-to-account-btn" type="button" hidden>
+    ← Back
+    </button>
+    
+<!-- create acount form -->
+    <form id="signup-form" hidden>
+
+        <label for="signup-email">Email</label>
+        <input id="signup-email" type="email" required>
+
+        <label for="signup-password">Password</label>
+        <input id="signup-password" type="password" minlength="8" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+
+    
+
+    <!-- create singn in form -->
+
+<form id="login-form"   hidden>
+
+    <label for="login-email">Email</label>
+    <input id="login-email" type="email" required>
+
+    <label for="login-password">Password</label>
+    <input id="login-password" type="password" required>
+
+    <button id="forgot-password-btn" type="button">
+    Forgot Password?
+</button>
+    <button type="submit">Sign In</button>
+
+</form>
+
+</section>
+
+ <section id="reset-password-section" hidden>
+
+    <h1>Choose a New Password</h1>
+
+    <form id="reset-password-form">
+
+        <label for="new-password">New Password</label>
+        <input
+            id="new-password"
+            type="password"
+            minlength="8"
+            required
+        >
+
+        <button type="submit">
+            Save New Password
+        </button>
+
+    </form>
+
+</section>
 
 <script type="module" src="./js/app.js"></script>
 <script type="module" src="./js/register.js"></script>
 <script type="module" src="./js/search.js"></script>
 <script type="module" src="./js/translations.js"></script>
-
+<script type="module" src="./js/auth.js"></script>
 </body>
 </html>

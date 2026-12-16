@@ -65,20 +65,34 @@ languageButtons.forEach(function(button) {
 
 
 //this code is for the button switchig
-const showSearchBtn=document.getElementById('show-search-btn');
-const showRgisrerBtn=document.getElementById('show-register-btn');
-const SearchSection=document.getElementById('search-section');
-const RegisterSection=document.getElementById('register-section');
+// Navigation buttons
+const showSearchBtn = document.getElementById("show-search-btn");
 
+const showAccountBtn = document.getElementById("show-account-btn");
 
-showSearchBtn.addEventListener('click', function(){
-  SearchSection.hidden=false;
-  RegisterSection.hidden=true;
+// Page sections
+const searchSection = document.getElementById("search-section");
+const registerSection = document.getElementById("register-section");
+const accountSection = document.getElementById("account-section");
+
+const myProfileSection = document.getElementById("my-profile-section");
+
+// Show Search
+showSearchBtn.addEventListener("click", function() {
+    searchSection.hidden = false;
+    registerSection.hidden = true;
+    accountSection.hidden = true;
+    myProfileSection.hidden = true;
 });
 
-showRgisrerBtn.addEventListener('click',function(){
-   SearchSection.hidden=true;
-   RegisterSection.hidden=false;
+
+
+// Show My Account
+showAccountBtn.addEventListener("click", function() {
+    searchSection.hidden = true;
+    registerSection.hidden = true;
+    accountSection.hidden = false;
+    myProfileSection.hidden = true;
 });
 
 

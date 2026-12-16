@@ -18,8 +18,9 @@ export async function saveProfile(profileData) {
 
   if (error) {
     console.error("Error saving profile:", error);
+    alert(error.message);
     return null;
-  }
+}
 
   return data[0];
 }
@@ -52,4 +53,24 @@ export async function phoneExists(phone) {
     }
 
     return data !== null;
+}
+
+// Listen for new profiles
+export function listenForNewProfiles(callback) {
+    const channel = supabase
+        .channel("profiles-changes")
+        .on(
+            "postgres_changes",
+            {
+               event: "*",
+                schema: "public",
+                table: "profiles"
+            },
+            (payload) => {
+                callback(payload);
+            }
+        )
+        .subscribe();
+
+    return channel;
 }
