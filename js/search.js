@@ -1,5 +1,5 @@
 
-import { fetchProfiles ,listenForNewProfiles } from "./supabase.js";
+import { supabase, fetchProfiles, listenForNewProfiles } from "./supabase.js";
 import { CRAFTSMEN_JOBS, WORKERS_JOBS, CITIES } from "./data.js";
 import { translations } from "./translations.js";
 
@@ -8,6 +8,14 @@ import { translations } from "./translations.js";
 // ==================================
 // 1. FIND HTML ELEMENTS
 // ==================================
+
+const searchSection = document.getElementById("search-section");
+
+const publicProfileSection = document.getElementById("public-profile-section");
+
+const publicProfileDetails = document.getElementById("public-profile-details");
+
+const backToSearchButton = document.getElementById("back-to-search-btn");
 
 const resultsList = document.getElementById("results-list");
 const roleFilter = document.getElementById("filter-role");
@@ -38,6 +46,28 @@ function getCityName(cityId) {
 }
 
 
+// Get ALL cities belonging to one profile
+function getCityNames(profile) {
+
+    // Use the new cities array.
+    // If it is empty, use the old city field.
+    const cityIds = Array.isArray(profile.cities) && profile.cities.length > 0
+        ? profile.cities
+        : [profile.city];
+
+    // Convert city IDs into translated names
+    return cityIds
+        .map(function(cityId) {
+            return getCityName(cityId);
+        })
+        .filter(Boolean)
+        .join(", ");
+}
+
+
+
+
+
 // Find a profession by its ID
 function getJobName(jobId) {
 
@@ -49,6 +79,316 @@ function getJobName(jobId) {
 
     return job ? job[currentLanguage] : "";
 }
+
+// Get ALL professions belonging to one profile
+function getJobNames(profile) {
+
+    // Use the new jobs array.
+    // If it is empty, use the old job field.
+    const jobIds = Array.isArray(profile.jobs) && profile.jobs.length > 0
+        ? profile.jobs
+        : [profile.job];
+
+    // Convert profession IDs into translated names
+    return jobIds
+        .map(function(jobId) {
+            return getJobName(jobId);
+        })
+        .filter(Boolean)
+        .join(", ");
+}
+
+
+
+
+// ==================================
+// OPEN A PUBLIC PROFESSIONAL PROFILE
+// ==================================
+
+function openPublicProfile(profile) {
+
+        window.currentPublicProfile = profile;
+
+    // Display the professional's information
+    publicProfileDetails.innerHTML = `
+
+        ${
+            profile.photo_url
+                ? `<img src="${profile.photo_url}" alt="Profile photo" width="150">`
+                : ""
+        }
+
+        <h2>${profile.name}</h2>
+
+        <p>
+            ${translations[currentLanguage].role}:
+            ${profile.role === "craftsman"
+                ? translations[currentLanguage].craftsman
+                : translations[currentLanguage].worker}
+        </p>
+
+        <p>
+            ${translations[currentLanguage].city}:
+            ${getCityNames(profile)}
+        </p>
+
+        <p>
+            ${translations[currentLanguage].job}:
+            ${getJobNames(profile)}
+        </p>
+
+        <p>${translations[currentLanguage].phone}: ${profile.phone}</p>
+
+        <p>${profile.description || ""}</p>
+
+    `;
+
+    // Hide Search and show the public profile
+    searchSection.hidden = true;
+    publicProfileSection.hidden = false;
+
+    // Load this professional's reviews
+     loadProfessionalReviews(profile);
+}
+
+
+// Return to a professional's profile after customer sign-in
+window.addEventListener("returnToReviewProfile", async function(event) {
+
+    const profileId = event.detail.profileId;
+
+    const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", profileId)
+        .single();
+
+    if (error) {
+        console.error("Could not reopen profile:", error);
+        return;
+    }
+
+    openPublicProfile(profile);
+
+});
+
+
+// ==================================
+// LOAD REVIEWS FOR A PROFESSIONAL
+// ==================================
+
+async function loadProfessionalReviews(profile) {
+
+    const reviewsList = document.getElementById("reviews-list");
+    const reviewsSummary = document.getElementById("reviews-summary");
+
+    // Show a loading message
+    reviewsList.textContent = "Loading reviews...";
+
+    // Get reviews belonging to this professional
+    const { data: reviews, error } = await supabase
+        .from("reviews")
+        .select("rating, comment, created_at")
+        .eq("profile_id", profile.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Could not load reviews:", error);
+        reviewsList.textContent = "Could not load reviews.";
+        return;
+    }
+
+    // No reviews yet
+    if (reviews.length === 0) {
+        reviewsSummary.textContent = "⭐ No reviews yet";
+        reviewsList.textContent = "Be the first to review this professional!";
+        return;
+    }
+
+    // Calculate average rating
+    const total = reviews.reduce(function(sum, review) {
+        return sum + review.rating;
+    }, 0);
+
+    const average = (total / reviews.length).toFixed(1);
+
+    // Display rating summary
+    reviewsSummary.textContent =
+        `⭐ ${average}/5 (${reviews.length} reviews)`;
+
+    // Display individual reviews
+    reviewsList.innerHTML = "";
+
+    for (const review of reviews) {
+
+        const reviewCard = document.createElement("div");
+
+        const stars = "⭐".repeat(review.rating);
+
+        reviewCard.innerHTML = `
+            <h3>${stars} ${review.rating}/5</h3>
+            <p>${review.comment || ""}</p>
+        `;
+
+        reviewsList.append(reviewCard);
+    }
+}
+
+
+
+
+
+
+// Go back to Search
+document.addEventListener("click", function(event) {
+
+    const backButton = event.target.closest("#back-to-search-btn");
+
+    if (!backButton) return;
+
+    publicProfileSection.hidden = true;
+    searchSection.hidden = false;
+
+});
+
+
+
+
+const ratingStars = document.getElementById("rating-stars");
+const selectedRatingText = document.getElementById("selected-rating");
+
+
+const reviewComment = document.getElementById("review-comment");
+const commentCounter = document.getElementById("comment-counter");
+
+const submitReviewBtn = document.getElementById("submit-review-btn");
+const reviewMessage = document.getElementById("review-message");
+
+
+// Remember the customer's selected rating
+let selectedRating = 0;
+
+
+
+// ==================================
+// SELECT A STAR RATING
+// ==================================
+
+ratingStars.addEventListener("click", function(event) {
+
+    const clickedStar = event.target.closest("button[data-rating]");
+
+    if (!clickedStar) return;
+
+    selectedRating = Number(clickedStar.dataset.rating);
+
+    // Update the stars
+    const allStars = ratingStars.querySelectorAll("button");
+
+    allStars.forEach(function(star) {
+
+        const starNumber = Number(star.dataset.rating);
+
+        star.textContent = starNumber <= selectedRating ? "★" : "☆";
+
+    });
+
+    // Show the selected rating
+    selectedRatingText.textContent =
+        `You selected ${selectedRating} out of 5 stars`;
+
+});
+
+
+// Submit a review
+submitReviewBtn.addEventListener("click", async function() {
+
+    const profile = window.currentPublicProfile;
+
+    if (!profile) {
+        reviewMessage.textContent = "Please open a professional profile first.";
+        return;
+    }
+
+    // Check whether the visitor is signed in
+const { data, error } = await supabase.auth.getSession();
+
+if (error) {
+    reviewMessage.textContent = error.message;
+    return;
+}
+
+const user = data.session?.user;
+
+// If not signed in, ask them to create an account or sign in
+if (!user) {
+    window.dispatchEvent(new CustomEvent("reviewAuthRequested", {
+        detail: { profileId: profile.id }
+    }));
+
+    return;
+}
+
+    // Prevent users from reviewing their own professional profile
+if (user.id === profile.user_id) {
+    reviewMessage.textContent = "You cannot review your own profile.";
+    return;
+}
+
+// Make sure a rating was selected
+if (selectedRating === 0) {
+    reviewMessage.textContent = "Please choose a star rating first.";
+    return;
+}
+
+// Get the customer's comment
+const comment = reviewComment.value.trim();
+
+// Save the review in Supabase
+const { error: reviewError } = await supabase
+    .from("reviews")
+    .insert({
+        profile_id: profile.id,
+        reviewer_id: user.id,
+        rating: selectedRating,
+        comment: comment
+    });
+
+if (reviewError) {
+    console.error("Review error:", reviewError);
+    reviewMessage.textContent = reviewError.message;
+    return;
+}
+
+// Show success and clear the form
+reviewMessage.textContent = "Your review was submitted successfully!";
+
+selectedRating = 0;
+reviewComment.value = "";
+commentCounter.textContent = "0 / 1000";
+selectedRatingText.textContent = "No rating selected";
+
+ratingStars.querySelectorAll("button").forEach(function(star) {
+    star.textContent = "☆";
+});
+
+// Reload the reviews
+await loadProfessionalReviews(profile);
+
+});
+
+
+// ==================================
+// REVIEW COMMENT COUNTER
+// ==================================
+
+reviewComment.addEventListener("input", function() {
+
+    const currentLength = reviewComment.value.length;
+
+    commentCounter.textContent = `${currentLength} / 1000`;
+
+});
 
 // ==================================
 // CITY DROPDOWN
@@ -128,6 +468,56 @@ function fillJobDropdown() {
 fillJobDropdown();
 
 
+
+
+
+
+// ==================================
+// GET REVIEW SUMMARIES
+// ==================================
+
+async function getReviewSummaries() {
+
+    // Get all reviews from Supabase
+    const { data: reviews, error } = await supabase
+        .from("reviews")
+        .select("profile_id, rating");
+
+    if (error) {
+        console.error("Could not load reviews:", error);
+        return new Map();
+    }
+
+    // Store rating totals for each professional
+    const summaries = new Map();
+
+    for (const review of reviews) {
+
+        if (!summaries.has(review.profile_id)) {
+            summaries.set(review.profile_id, {
+                total: 0,
+                count: 0
+            });
+        }
+
+        const summary = summaries.get(review.profile_id);
+
+        summary.total += review.rating;
+        summary.count++;
+    }
+
+    // Calculate average ratings
+    for (const summary of summaries.values()) {
+        summary.average = Math.round(
+            (summary.total / summary.count) * 10
+        ) / 10;
+    }
+
+    return summaries;
+}
+
+
+
 // ==================================
 // 2. LOAD AND DISPLAY PROFILES
 // ==================================
@@ -141,6 +531,8 @@ async function loadProfiles() {
 
     // Get profiles from Supabase
     const profiles = await fetchProfiles();
+    // Get ratings and review counts
+    const reviewSummaries = await getReviewSummaries();
 
     console.log(profiles);
 
@@ -164,19 +556,35 @@ async function loadProfiles() {
             selectedRole === "" || profile.role === selectedRole;
 
         // Check the selected city
-        const matchesCity =
-            selectedCity === "" || profile.city === selectedCity;
+        // Get all cities belonging to this profile
+                const profileCities = Array.isArray(profile.cities) && profile.cities.length > 0
+                    ? profile.cities
+                    : [profile.city];
 
-        // Check the selected profession
-        const matchesJob =
-            selectedJob === "" || profile.job === selectedJob;
+                // Check whether the selected city matches ANY of them
+                const matchesCity =
+                    selectedCity === "" || profileCities.includes(selectedCity);
 
-        // Get all language versions of the city
-                    const city = CITIES.find(item => item.id === profile.city);
+       // Get all professions belonging to this profile
+            const profileJobs = Array.isArray(profile.jobs) && profile.jobs.length > 0
+                ? profile.jobs
+                : [profile.job];
 
-                    const cityNames = city
+            // Check whether the selected profession matches ANY of them
+            const matchesJob =
+                selectedJob === "" || profileJobs.includes(selectedJob);
+
+
+
+      // Get all language versions of ALL selected cities
+                const cityNames = profileCities.flatMap(function(cityId) {
+
+                    const city = CITIES.find(item => item.id === cityId);
+
+                    return city
                         ? [city.ku, city.ar, city.en].map(name => name.toLowerCase())
                         : [];
+                });
 
                     // Get all language versions of the profession
                     const allJobs = [...CRAFTSMEN_JOBS, ...WORKERS_JOBS];
@@ -233,10 +641,43 @@ if (filteredProfiles.length === 0) {
         .replace(/^0/, "964");
 
         card.innerHTML = `
+            ${
+        profile.photo_url
+            ? `<img
+                src="${profile.photo_url}"
+                alt="Profile photo"
+                class="profile-card-photo"
+            >`
+            : ""
+    }
             <h3>${profile.name}</h3>
+
+
+      <button class="view-profile-btn" type="button">
+    View Full Profile
+</button>
+
+${
+    (() => {
+        const summary = reviewSummaries.get(profile.id);
+
+        if (!summary) {
+            return `<p>⭐ No reviews yet</p>`;
+        }
+
+        return `
+            <p>
+                ⭐ ${summary.average}/5
+                (${summary.count} reviews)
+            </p>
+        `;
+    })()
+}
+
+
            <p>${translations[currentLanguage].role}: ${profile.role === "craftsman" ? translations[currentLanguage].craftsman : translations[currentLanguage].worker}</p>
-            <p>${translations[currentLanguage].city}: ${getCityName(profile.city)}</p>
-            <p>${translations[currentLanguage].job}: ${getJobName(profile.job)}</p>
+            <p>${translations[currentLanguage].city}: ${getCityNames(profile)}</p>
+            <p>${translations[currentLanguage].job}: ${getJobNames(profile)}</p>
 
 
             <p>
@@ -269,6 +710,15 @@ if (filteredProfiles.length === 0) {
             </button>
             <p>${profile.description}</p>
         `;
+
+
+        const viewProfileButton = card.querySelector(".view-profile-btn");
+
+viewProfileButton.addEventListener("click", function() {
+    openPublicProfile(profile);
+});
+
+
         const shareButton = card.querySelector(".share-profile-btn");
 
 shareButton.addEventListener("click", async function() {
@@ -276,7 +726,7 @@ shareButton.addEventListener("click", async function() {
     const profileText = `
         Name: ${profile.name}
         City: ${profile.city}
-        Job: ${profile.job}
+        Job: ${getJobNames(profile)}
         Phone: ${profile.phone}
     `;
 
@@ -467,3 +917,19 @@ listenForNewProfiles((payload) => {
     loadProfiles();
 
 });
+
+// Listen for new reviews and update search cards
+supabase
+    .channel("reviews-changes")
+    .on(
+        "postgres_changes",
+        {
+            event: "*",
+            schema: "public",
+            table: "reviews"
+        },
+        () => {
+            loadProfiles();
+        }
+    )
+    .subscribe();

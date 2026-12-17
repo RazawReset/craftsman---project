@@ -29,20 +29,58 @@ if (error || !user) {
 }
 
 
-    // 3. Collect the values from the form
-    const profileData = {
-        user_id: user.id,
-        role: document.getElementById("reg-role").value,
-        name: document.getElementById("reg-name").value.trim(),
-        city: document.getElementById("reg-city").value,
-        job: document.getElementById("reg-job").value,
-        phone: document.getElementById("reg-phone").value
+   
+// Collect all selected professions
+const selectedJobs = Array.from(
+    document.querySelectorAll('input[name="reg-jobs"]:checked')
+).map(function(checkbox) {
+    return checkbox.value;
+});
+
+// Collect all selected cities
+const selectedCities = Array.from(
+    document.querySelectorAll('input[name="reg-cities"]:checked')
+).map(function(checkbox) {
+    return checkbox.value;
+});
+
+// Collect the registration information
+const profileData = {
+    user_id: user.id,
+    role: document.getElementById("reg-role").value,
+    name: document.getElementById("reg-name").value.trim(),
+
+    // Save all selected cities
+    cities: selectedCities,
+
+    // Keep the first city in the old column for compatibility
+    city: selectedCities[0] || "",
+
+    // Save all selected professions
+    jobs: selectedJobs,
+
+    // Keep the first profession in the old column
+    job: selectedJobs[0] || "",
+
+    phone: document.getElementById("reg-phone").value
         .replace(/\s/g, "")
         .trim(),
-            
-        description: document.getElementById("reg-description").value  
-    };
-    
+
+    description: document.getElementById("reg-description").value
+};
+
+// Check that at least one city was selected
+if (profileData.cities.length === 0) {
+    alert("Please choose at least one city.");
+    return;
+}
+
+// Check that at least one profession was selected
+if (profileData.jobs.length === 0) {
+    alert("Please choose at least one profession.");
+    return;
+}
+
 
     // Check if the name is empty
 

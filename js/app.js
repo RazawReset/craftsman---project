@@ -101,51 +101,99 @@ showAccountBtn.addEventListener("click", function() {
 //this is for filling out the section options
 
 const roleSelect = document.querySelector("#reg-role");
-const citySelect = document.querySelector("#reg-city");
-const jobSelect = document.querySelector("#reg-job");
+const citiesContainer = document.querySelector("#reg-cities-container");
+const jobsContainer = document.querySelector("#reg-jobs-container");
 
 const DEFAULT_OPTION = { value: "", label: "هەڵبژێرە" };
 
+
 function populateSelect(selectEl, items, lang = currentLanguage) {
-  selectEl.replaceChildren();
+    selectEl.replaceChildren();
 
-  const placeholder = document.createElement("option");
-  placeholder.value = DEFAULT_OPTION.value;
-  placeholder.textContent = translations[currentLanguage].choose;
-  selectEl.append(placeholder);
+    const placeholder = document.createElement("option");
+    placeholder.value = DEFAULT_OPTION.value;
+    placeholder.textContent = translations[currentLanguage].choose;
+    selectEl.append(placeholder);
 
-  for (const item of items) {
-    const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = item[lang] ?? item.ku;
-    selectEl.append(option);
-  }
+    for (const item of items) {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = item[lang] ?? item.ku;
+        selectEl.append(option);
+    }
 }
+
+
+// Create profession checkboxes
+function populateJobCheckboxes(items, lang = currentLanguage) {
+    jobsContainer.replaceChildren();
+
+    for (const item of items) {
+        const label = document.createElement("label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "reg-jobs";
+        checkbox.value = item.id;
+
+        const text = document.createTextNode(
+            item[lang] ?? item.ku
+        );
+
+        label.append(checkbox, text);
+        jobsContainer.append(label);
+    }
+}
+
+// Create city checkboxes
+function populateCityCheckboxes(items, lang = currentLanguage) {
+    citiesContainer.replaceChildren();
+
+    for (const item of items) {
+        const label = document.createElement("label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "reg-cities";
+        checkbox.value = item.id;
+
+        const text = document.createTextNode(
+            item[lang] ?? item.ku
+        );
+
+        label.append(checkbox, text);
+        citiesContainer.append(label);
+    }
+}
+
+
+
+
 
 function handleRoleChange() {
-  const role = roleSelect.value;
+    const role = roleSelect.value;
 
-  if (role === "craftsman") {
-    populateSelect(jobSelect, CRAFTSMEN_JOBS);
-  } else if (role === "worker") {
-    populateSelect(jobSelect, WORKERS_JOBS);
-  } else {
-    populateSelect(jobSelect, []);
-  }
+    if (role === "craftsman") {
+        populateJobCheckboxes(CRAFTSMEN_JOBS);
+    } else if (role === "worker") {
+        populateJobCheckboxes(WORKERS_JOBS);
+    } else {
+        populateJobCheckboxes([]);
+    }
 }
-
 // Initial setup
-populateSelect(citySelect, CITIES, "ku");
-populateSelect(jobSelect, [], "ku");
+populateCityCheckboxes(CITIES, "ku");
+populateJobCheckboxes([], "ku");
 
 // React when the user picks craftsman vs. worker
 roleSelect.addEventListener("change", handleRoleChange);
 
+// React when the user changes the language
 window.addEventListener("languageChanged", function(event) {
 
     currentLanguage = event.detail;
 
-    populateSelect(citySelect, CITIES);
+    populateCityCheckboxes(CITIES);
     handleRoleChange();
 
 });

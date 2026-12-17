@@ -1,4 +1,3 @@
-
 import { supabase } from "./supabase.js";
 import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS } from "./data.js";
 import { translations } from "./translations.js";
@@ -8,9 +7,85 @@ let currentLanguage = "ku";
 let activeUser = null;
 let activeProfile = null;
 
+// Remember which professional the customer wants to review
+let reviewReturnProfileId =
+    sessionStorage.getItem("reviewReturnProfileId");
+
+window.addEventListener("reviewAuthRequested", function(event) {
+
+    reviewReturnProfileId = event.detail.profileId;
+
+    // Hide other sections
+    searchSection.hidden = true;
+    publicProfileSection.hidden = true;
+    myProfileSection.hidden = true;
+    registerSection.hidden = true;
+
+    // Show account choices
+    accountSection.hidden = false;
+    accountChoices.hidden = false;
+
+    signupForm.hidden = true;
+    loginForm.hidden = true;
+    backToAccountBtn.hidden = true;
+
+});
+
+
+
 window.addEventListener("languageChanged", function(event) {
     currentLanguage = event.detail;
 });
+
+
+
+function populateEditCheckboxes(container, items, selectedJobs = []) {
+    container.replaceChildren();
+
+    for (const item of items) {
+        const label = document.createElement("label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "edit-jobs";
+        checkbox.value = item.id;
+
+        checkbox.checked = selectedJobs.includes(item.id);
+
+        const text = document.createTextNode(
+            item[currentLanguage] ?? item.ku
+        );
+
+        label.append(checkbox, text);
+        container.append(label);
+    }
+}
+
+
+function populateEditCityCheckboxes(container, items, selectedCities = []) {
+    container.replaceChildren();
+
+    for (const item of items) {
+        const label = document.createElement("label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "edit-cities";
+        checkbox.value = item.id;
+
+        // Check cities the user already selected
+        checkbox.checked = selectedCities.includes(item.id);
+
+        const text = document.createTextNode(
+            item[currentLanguage] ?? item.ku
+        );
+
+        label.append(checkbox, text);
+        container.append(label);
+    }
+}
+
+
 
 function populateEditSelect(selectElement, items) {
     selectElement.replaceChildren();
@@ -28,6 +103,7 @@ function populateEditSelect(selectElement, items) {
     }
 }
 
+
 // Get our HTML elements
 const signupForm = document.getElementById("signup-form");
 const loginForm = document.getElementById("login-form");
@@ -44,21 +120,120 @@ const resetPasswordForm = document.getElementById("reset-password-form");
 
 const signOutBtn = document.getElementById("sign-out-btn");
 
+
 const searchSection = document.getElementById("search-section");
 const registerSection = document.getElementById("register-section");
 const accountSection = document.getElementById("account-section");
 const myProfileSection = document.getElementById("my-profile-section");
 
-const myProfileDetails = document.getElementById("my-profile-details");
+const publicProfileSection = document.getElementById("public-profile-section");
 
+const myProfileDetails = document.getElementById("my-profile-details");
+const profilePhotoInput = document.getElementById("profile-photo-input");
+
+const myProfilePhoto = document.getElementById("my-profile-photo");
 const editProfileBtn = document.getElementById("edit-profile-btn");
 const deleteProfileBtn = document.getElementById("delete-profile-btn");
 const editProfileForm = document.getElementById("edit-profile-form");
 const cancelEditBtn = document.getElementById("cancel-edit-btn");
 
 
+// Upload a profile photo
+profilePhotoInput.addEventListener("change", async function() {
+
+    // Make sure the user has a profile
+    if (!activeUser || !activeProfile) {
+        alert("Please create your profile first.");
+        return;
+    }
+
+    // Get the selected photo
+    const file = profilePhotoInput.files[0];
+
+    if (!file) return;
+
+    // Check the file type
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Please choose a JPG, PNG, or WEBP image.");
+        profilePhotoInput.value = "";
+        return;
+    }
+
+    // Check the file size (300 KB maximum)
+    if (file.size > 300 * 1024) {
+        alert("Your photo must be smaller than 300 KB.");
+        profilePhotoInput.value = "";
+        return;
+    }
+
+    // Create a folder and filename for this user
+    const filePath = `${activeUser.id}/profile.${file.name.split(".").pop()}`;
+
+    // Upload the photo to Supabase Storage
+    const { error: uploadError } = await supabase.storage
+        .from("profile-photos")
+        .upload(filePath, file, {
+            upsert: true,
+            contentType: file.type
+        });
+
+    if (uploadError) {
+        console.error(uploadError);
+        alert("Photo upload failed: " + uploadError.message);
+        return;
+    }
+
+    // Get the public URL of the photo
+    const { data: urlData } = supabase.storage
+        .from("profile-photos")
+        .getPublicUrl(filePath);
+
+    const photoUrl = urlData.publicUrl;
+
+    // Save the photo URL in the user's profile
+    const { data: savedProfile, error: updateError } = await supabase
+        .from("profiles")
+        .update({ photo_url: photoUrl })
+        .eq("id", activeProfile.id)
+        .eq("user_id", activeUser.id)
+        .select()
+        .single();
+
+    if (updateError) {
+        console.error(updateError);
+        alert("Photo uploaded, but saving its URL failed: " + updateError.message);
+        return;
+    }
+
+    // Update the current profile
+    activeProfile = savedProfile;
+
+    // Display the new photo
+    myProfilePhoto.src = photoUrl;
+    myProfilePhoto.hidden = false;
+
+    alert("Profile photo uploaded successfully!");
+
+});
+
+
+
+
+
 // Show the account section
-accountButton.addEventListener("click", function() {
+accountButton.addEventListener("click", async function() {
+
+    // If the user is already signed in
+    if (activeUser) {
+        await openUserPage(activeUser);
+        return;
+    }
+
+    // If the user is not signed in
+    searchSection.hidden = true;
+    myProfileSection.hidden = true;
     accountSection.hidden = false;
 
     accountChoices.hidden = false;
@@ -147,6 +322,11 @@ signupForm.addEventListener("submit", async function(event) {
     const email = document.getElementById("signup-email").value.trim();
     const password = document.getElementById("signup-password").value;
 
+    // Remember the professional the customer wants to review
+    if (reviewReturnProfileId) {
+        sessionStorage.setItem("reviewReturnProfileId", reviewReturnProfileId);
+    }
+
     const { error } = await supabase.auth.signUp({
         email: email,
         password: password
@@ -179,6 +359,7 @@ async function openUserPage(user) {
     }
 
     activeUser = user;
+    activeProfile = null;
     activeProfile = profile;
 
     // Hide all sections first
@@ -190,6 +371,18 @@ async function openUserPage(user) {
     if (activeProfile) {
 
         // The user already has a profile
+
+        // Show the saved profile photo
+const profilePhoto = document.getElementById("my-profile-photo");
+
+if (activeProfile.photo_url) {
+    profilePhoto.src = activeProfile.photo_url;
+    profilePhoto.hidden = false;
+} else {
+    profilePhoto.hidden = true;
+}
+
+
        
 myProfileDetails.innerHTML = `
     <p>Name: ${activeProfile.name}</p>
@@ -238,12 +431,13 @@ availabilityBtn.addEventListener("click", async function() {
 });
 
 
-    } else {
+   } else {
 
-        // The user doesn't have a profile yet
-        registerSection.hidden = false;
+    // The user is a customer without a professional profile
+    myProfileSection.hidden = true;
+    searchSection.hidden = false;
 
-    }
+}
 }
 
 
@@ -264,10 +458,41 @@ loginForm.addEventListener("submit", async function(event) {
         return;
     }
 
+   
     alert("You signed in successfully!");
 
-    await openUserPage(data.user);
+// Remember the signed-in customer
+activeUser = data.user;
+
+// If they came here to write a review
+if (reviewReturnProfileId) {
+
+    activeProfile = null;
+
+    accountSection.hidden = true;
+    registerSection.hidden = true;
+    myProfileSection.hidden = true;
+    searchSection.hidden = true;
+
+   // Return to the professional's public profile
+publicProfileSection.hidden = false;
+
+window.dispatchEvent(new CustomEvent("returnToReviewProfile", {
+    detail: { profileId: reviewReturnProfileId }
+}));
+
+reviewReturnProfileId = null;
+sessionStorage.removeItem("reviewReturnProfileId");
+return;
+}
+
+
+
+// Otherwise, use the normal account flow
+await openUserPage(data.user);
+
 });
+
 
 
 // Edit button
@@ -280,28 +505,50 @@ editProfileBtn.addEventListener("click", function() {
     document.getElementById("edit-description").value =
         activeProfile.description || "";
 
-    const editCity = document.getElementById("edit-city");
+    // Get the city checkbox container
+    const editCitiesContainer =
+        document.getElementById("edit-cities-container");
 
-    populateEditSelect(editCity, CITIES);
-    editCity.value = activeProfile.city;
+    // Get the saved cities
+    const selectedCities =
+        activeProfile.cities?.length
+            ? activeProfile.cities
+            : [activeProfile.city];
 
-    const editJob = document.getElementById("edit-job");
+    // Display all cities and check the saved ones
+    populateEditCityCheckboxes(
+        editCitiesContainer,
+        CITIES,
+        selectedCities
+    );
 
-    let jobs;
+    // Get the profession checkbox container
+    const editJobsContainer =
+        document.getElementById("edit-jobs-container");
+
+    let availableJobs;
 
     if (activeProfile.role === "craftsman") {
-        jobs = CRAFTSMEN_JOBS;
+        availableJobs = CRAFTSMEN_JOBS;
     } else {
-        jobs = WORKERS_JOBS;
+        availableJobs = WORKERS_JOBS;
     }
 
-    populateEditSelect(editJob, jobs);
-    editJob.value = activeProfile.job;
+    // Get the saved professions
+    const selectedJobs = activeProfile.jobs || [activeProfile.job];
+
+    // Display professions and check the saved ones
+    populateEditCheckboxes(
+        editJobsContainer,
+        availableJobs,
+        selectedJobs
+    );
 
     myProfileDetails.hidden = true;
     editProfileBtn.hidden = true;
     editProfileForm.hidden = false;
 });
+
 
 
 // Cancel editing
@@ -319,13 +566,58 @@ editProfileForm.addEventListener("submit", async function(event) {
 
     if (!activeProfile || !activeUser) return;
 
-    const updatedProfile = {
-        name: document.getElementById("edit-name").value.trim(),
-        city: document.getElementById("edit-city").value,
-        job: document.getElementById("edit-job").value,
-        phone: document.getElementById("edit-phone").value.trim(),
-        description: document.getElementById("edit-description").value.trim()
-    };
+    // Collect all checked professions
+const selectedJobs = Array.from(
+    document.querySelectorAll('input[name="edit-jobs"]:checked')
+).map(function(checkbox) {
+    return checkbox.value;
+});
+
+// Make sure at least one profession is selected
+if (selectedJobs.length === 0) {
+    alert("Please choose at least one profession.");
+    return;
+}
+
+
+
+// Collect all selected cities
+const selectedCities = Array.from(
+    document.querySelectorAll('input[name="edit-cities"]:checked')
+).map(function(checkbox) {
+    return checkbox.value;
+});
+
+// Make sure at least one city is selected
+if (selectedCities.length === 0) {
+    alert("Please choose at least one city.");
+    return;
+}
+
+
+
+
+
+// Prepare the updated profile
+const updatedProfile = {
+    name: document.getElementById("edit-name").value.trim(),
+
+    // Save all selected cities
+    cities: selectedCities,
+
+    // Keep the old city column updated
+    city: selectedCities[0],
+
+    // Save all selected professions
+    jobs: selectedJobs,
+
+    // Keep the old profession column updated
+    job: selectedJobs[0],
+
+    phone: document.getElementById("edit-phone").value.trim(),
+    description: document.getElementById("edit-description").value.trim()
+};
+
 
     const { data: savedProfile, error } = await supabase
         .from("profiles")
@@ -468,15 +760,62 @@ async function restoreUserPage() {
         return;
     }
 
+
+    const returningToReview = Boolean(reviewReturnProfileId);
     if (data.session) {
 
-        await openUserPage(data.session.user);
+        // Remember the signed-in user
+        activeUser = data.session.user;
 
-    } else {
+        // Load their profile without opening My Profile
+        const { data: profile, error: profileError } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("user_id", activeUser.id)
+            .maybeSingle();
 
-        searchSection.hidden = false;
+        if (profileError) {
+            console.error("Error loading profile:", profileError);
+            return;
+        }
+
+        activeProfile = profile;
+
+        // If the customer was returning to write a review
+if (reviewReturnProfileId) {
+
+    accountSection.hidden = true;
+    registerSection.hidden = true;
+    myProfileSection.hidden = true;
+    searchSection.hidden = true;
+    publicProfileSection.hidden = false;
+
+    window.dispatchEvent(new CustomEvent("returnToReviewProfile", {
+        detail: { profileId: reviewReturnProfileId }
+    }));
+
+    reviewReturnProfileId = null;
+    sessionStorage.removeItem("reviewReturnProfileId");
+}
+
+
     }
-}supabase.auth.onAuthStateChange(function(event, session) {
+
+   // Show the correct page after refreshing
+if (returningToReview && data.session) {
+    searchSection.hidden = true;
+    publicProfileSection.hidden = false;
+    myProfileSection.hidden = true;
+} else {
+    searchSection.hidden = false;
+    publicProfileSection.hidden = true;
+    myProfileSection.hidden = true;
+}
+
+
+}
+
+supabase.auth.onAuthStateChange(function(event, session) {
 
     if (event === "PASSWORD_RECOVERY") {
 

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   
@@ -63,50 +64,134 @@
      </section>
 
 
+
+
+<!-- PUBLIC PROFESSIONAL PROFILE -->
+<section id="public-profile-section" hidden>
+
+    <button id="back-to-search-btn" type="button">
+        ← Back to Search
+    </button>
+
+    <div id="public-profile-details"></div>
+
+    <section id="reviews-section">
+
+        <h2>Reviews & Ratings</h2>
+
+        <div id="reviews-summary"></div>
+
+        <div id="reviews-list"></div>
+
+        <!-- WRITE A REVIEW -->
+<div id="write-review-section">
+
+    <h3>Write a Review</h3>
+
+    <p>Choose your rating:</p>
+
+    <div id="rating-stars">
+        <button type="button" data-rating="1">☆</button>
+        <button type="button" data-rating="2">☆</button>
+        <button type="button" data-rating="3">☆</button>
+        <button type="button" data-rating="4">☆</button>
+        <button type="button" data-rating="5">☆</button>
+    </div>
+
+    <p id="selected-rating">No rating selected</p>
+     
+    <label for="review-comment">Write your comment:</label>
+
+<textarea
+    id="review-comment"
+    maxlength="1000"
+    rows="4"
+    placeholder="Share your experience..."
+></textarea>
+
+<p id="comment-counter">0 / 1000</p>
+
+<button id="submit-review-btn" type="button">
+    Submit Review
+</button>
+
+<p id="review-message"></p>
+
+
+
+</div>
+
+    </section>
+
+</section>
+
+
+
+
+
+
 <section id="my-profile-section" hidden>
 
     <h1>My Profile</h1>
 
+    <!-- Profile photo -->
+    <img
+        id="my-profile-photo"
+        alt="My profile photo"
+        hidden
+        width="150"
+    >
+
+    <label for="profile-photo-input">
+        Choose Profile Photo
+    </label>
+
+    <input
+        id="profile-photo-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+    >
+
     <div id="my-profile-details"></div>
 
     <button id="edit-profile-btn" type="button">
-    Edit Profile
+        Edit Profile
     </button>
 
     <button id="delete-profile-btn" type="button">
-    Delete My Profile
-</button>
-<button id="sign-out-btn" type="button">
-    Sign Out
-</button>
+        Delete My Profile
+    </button>
 
-  
+    <button id="sign-out-btn" type="button">
+        Sign Out
+    </button>
 
     <form id="edit-profile-form" hidden>
 
-    <label for="edit-name">Name</label>
-    <input id="edit-name" type="text" required>
+        <label for="edit-name">Name</label>
+        <input id="edit-name" type="text" required>
 
-    <label for="edit-city">City</label>
-    <select id="edit-city" required></select>
+        <label>City</label>
+        <div id="edit-cities-container"></div>
 
-    <label for="edit-job">Profession</label>
-    <select id="edit-job" required></select>
+        <label>Profession</label>
+        <div id="edit-jobs-container"></div>
 
-    <label for="edit-phone">Phone</label>
-    <input id="edit-phone" type="tel" required>
+        <label for="edit-phone">Phone</label>
+        <input id="edit-phone" type="tel" required>
 
-    <label for="edit-description">Description</label>
-    <textarea id="edit-description"></textarea>
+        <label for="edit-description">Description</label>
+        <textarea id="edit-description"></textarea>
 
-    <button type="submit">Save Changes</button>
-    <button type="button" id="cancel-edit-btn">
-    Cancel
-</button>
+        <button type="submit">Save Changes</button>
+        <button type="button" id="cancel-edit-btn">
+            Cancel
+        </button>
 
-</form>
+    </form>
 
 </section>
+
 
 
 
@@ -131,19 +216,15 @@
 
 
 
-        <label for="reg-city" data-i18n="city">شار</label>
-        <select id="reg-city" required>
-          <option value="">هەڵبژێرە</option>
-          <option value="">هەڵبژێرە</option>
-        </select>
+        <label data-i18n="city">شار</label>
+         <div id="reg-cities-container"></div>
 
-        <label for="reg-job" data-i18n="job">پیشە</label>
-        <select id="reg-job" required>
-          <option value="">هەڵبژێرە</option>
-        </select>
+        <label data-i18n="job">پیشە</label>
+
+        <div id="reg-jobs-container"></div>
 
 
-        
+
          <label for="reg-phone" data-i18n="phone">ژمارەی مۆبایل</label>
         <input id="reg-phone" type="tel" placeholder="07701234567"
           inputmode="numeric"
