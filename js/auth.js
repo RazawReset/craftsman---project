@@ -111,6 +111,11 @@ const loginForm = document.getElementById("login-form");
 const accountButton = document.getElementById("show-account-btn");
 
 const accountChoices = document.getElementById("account-choices");
+
+const customerAccountInfo = document.getElementById("customer-account-info");
+const customerSignOutBtn = document.getElementById("customer-sign-out-btn");
+
+const createProfessionalProfileBtn = document.getElementById("create-professional-profile-btn");
 const showLoginBtn = document.getElementById("show-login-btn");
 const showSignupBtn = document.getElementById("show-signup-btn");
 const backToAccountBtn = document.getElementById("back-to-account-btn");
@@ -432,13 +437,26 @@ availabilityBtn.addEventListener("click", async function() {
 });
 
 
-   } else {
+  } else {
 
     // The user is a customer without a professional profile
+
     myProfileSection.hidden = true;
-    searchSection.hidden = false;
+    searchSection.hidden = true;
+    registerSection.hidden = true;
+    publicProfileSection.hidden = true;
+
+    accountSection.hidden = false;
+
+    accountChoices.hidden = true;
+    customerAccountInfo.hidden = false;
+
+    signupForm.hidden = true;
+    loginForm.hidden = true;
+    backToAccountBtn.hidden = true;
 
 }
+
 }
 
 
@@ -750,6 +768,46 @@ signOutBtn.addEventListener("click", async function() {
     searchSection.hidden = false;
 });
 
+// Customer sign out
+customerSignOutBtn.addEventListener("click", async function() {
+
+    const confirmed = confirm("Are you sure you want to sign out?");
+
+    if (!confirmed) return;
+
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    activeUser = null;
+    activeProfile = null;
+
+    customerAccountInfo.hidden = true;
+    accountSection.hidden = true;
+
+    accountChoices.hidden = false;
+    searchSection.hidden = false;
+
+});
+
+
+// Create a professional profile
+createProfessionalProfileBtn.addEventListener("click", function() {
+
+    accountSection.hidden = true;
+    customerAccountInfo.hidden = true;
+
+    searchSection.hidden = true;
+    myProfileSection.hidden = true;
+    publicProfileSection.hidden = true;
+
+    registerSection.hidden = false;
+
+});
 
 // Restore the user's page after refreshing
 async function restoreUserPage() {

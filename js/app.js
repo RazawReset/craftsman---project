@@ -72,6 +72,8 @@ const showAccountBtn = document.getElementById("show-account-btn");
 
 // Page sections
 const searchSection = document.getElementById("search-section");
+const publicProfileSection = document.getElementById("public-profile-section");
+
 const registerSection = document.getElementById("register-section");
 const accountSection = document.getElementById("account-section");
 
@@ -80,6 +82,7 @@ const myProfileSection = document.getElementById("my-profile-section");
 // Show Search
 showSearchBtn.addEventListener("click", function() {
     searchSection.hidden = false;
+    publicProfileSection.hidden = true;
     registerSection.hidden = true;
     accountSection.hidden = true;
     myProfileSection.hidden = true;

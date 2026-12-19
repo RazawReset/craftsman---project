@@ -307,7 +307,8 @@ for (let i = 1; i <= 5; i++) {
             return;
         }
 
-        await loadProfessionalReviews(profile);
+      await loadProfessionalReviews(profile);
+   await loadProfiles();
     });
 
 });
@@ -331,6 +332,7 @@ for (let i = 1; i <= 5; i++) {
     }
 
     await loadProfessionalReviews(profile);
+     await loadProfiles();
 
 });
 
