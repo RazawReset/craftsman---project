@@ -144,4 +144,3 @@ registerSection.hidden = true;
 // Tell the search system that a new profile was registered
 window.dispatchEvent(new Event("profileRegistered"));
 });
-

@@ -225,6 +225,7 @@ profilePhotoInput.addEventListener("change", async function() {
 // Show the account section
 accountButton.addEventListener("click", async function() {
 
+    console.log("CURRENT SIGNED-IN EMAIL:", activeUser?.email);
     // If the user is already signed in
     if (activeUser) {
         await openUserPage(activeUser);
