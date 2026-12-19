@@ -188,7 +188,7 @@ async function loadProfessionalReviews(profile) {
     // Get reviews belonging to this professional
     const { data: reviews, error } = await supabase
         .from("reviews")
-        .select("rating, comment, created_at")
+        .select("id, reviewer_id, rating, comment, created_at")
         .eq("profile_id", profile.id)
         .order("created_at", { ascending: false });
 
@@ -218,7 +218,11 @@ async function loadProfessionalReviews(profile) {
 
     // Display individual reviews
     reviewsList.innerHTML = "";
+  const { data: sessionData } = await supabase.auth.getSession();
 
+
+
+const currentUser = sessionData.session?.user;
     for (const review of reviews) {
 
         const reviewCard = document.createElement("div");
@@ -226,9 +230,111 @@ async function loadProfessionalReviews(profile) {
         const stars = "⭐".repeat(review.rating);
 
         reviewCard.innerHTML = `
-            <h3>${stars} ${review.rating}/5</h3>
-            <p>${review.comment || ""}</p>
-        `;
+    <h3>${stars} ${review.rating}/5</h3>
+    <p>${review.comment || ""}</p>
+`;
+
+if (currentUser && currentUser.id === review.reviewer_id) {
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.type = "button";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.type = "button";
+
+    reviewCard.append(editButton, deleteButton);
+
+editButton.addEventListener("click", function() {
+
+    const editBox = document.createElement("div");
+
+
+
+    const ratingSelect = document.createElement("select");
+
+for (let i = 1; i <= 5; i++) {
+    const option = document.createElement("option");
+    option.value = i;
+    option.textContent = "⭐".repeat(i) + ` (${i}/5)`;
+
+    if (i === review.rating) {
+        option.selected = true;
+    }
+
+    ratingSelect.append(option);
+}
+
+
+
+    const commentInput = document.createElement("textarea");
+    commentInput.value = review.comment || "";
+    commentInput.placeholder = "Edit your comment...";
+
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "Save";
+
+    const cancelButton = document.createElement("button");
+    cancelButton.textContent = "Cancel";
+
+    editBox.append(ratingSelect, commentInput, saveButton, cancelButton);
+    reviewCard.append(editBox);
+
+    editButton.disabled = true;
+
+    cancelButton.addEventListener("click", function() {
+        editBox.remove();
+        editButton.disabled = false;
+    });
+
+    saveButton.addEventListener("click", async function() {
+
+        const { error } = await supabase
+            .from("reviews")
+            
+            .update({
+    comment: commentInput.value.trim(),
+    rating: Number(ratingSelect.value)
+})
+
+
+            .eq("id", review.id)
+            .eq("reviewer_id", currentUser.id);
+
+        if (error) {
+            alert("Could not edit review: " + error.message);
+            return;
+        }
+
+        await loadProfessionalReviews(profile);
+    });
+
+});
+    
+
+    deleteButton.addEventListener("click", async function() {
+
+    const confirmed = confirm("Are you sure you want to delete your review?");
+
+    if (!confirmed) return;
+
+    const { error } = await supabase
+        .from("reviews")
+        .delete()
+        .eq("id", review.id)
+        .eq("reviewer_id", currentUser.id);
+
+    if (error) {
+        alert("Could not delete review: " + error.message);
+        return;
+    }
+
+    await loadProfessionalReviews(profile);
+
+});
+
+}
 
         reviewsList.append(reviewCard);
     }
