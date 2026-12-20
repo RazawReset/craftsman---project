@@ -119,6 +119,10 @@ const createProfessionalProfileBtn = document.getElementById("create-professiona
 const showLoginBtn = document.getElementById("show-login-btn");
 const showSignupBtn = document.getElementById("show-signup-btn");
 const backToAccountBtn = document.getElementById("back-to-account-btn");
+
+
+
+
 const forgotPasswordBtn = document.getElementById("forgot-password-btn");
 const resetPasswordSection = document.getElementById("reset-password-section");
 const resetPasswordForm = document.getElementById("reset-password-form");
@@ -230,23 +234,26 @@ profilePhotoInput.addEventListener("change", async function() {
 // Show the account section
 accountButton.addEventListener("click", async function() {
 
-    console.log("CURRENT SIGNED-IN EMAIL:", activeUser?.email);
-    // If the user is already signed in
     if (activeUser) {
         await openUserPage(activeUser);
         return;
     }
 
-    // If the user is not signed in
     searchSection.hidden = true;
+    registerSection.hidden = true;
+    publicProfileSection.hidden = true;
     myProfileSection.hidden = true;
+
     accountSection.hidden = false;
 
+       // Reset the account screen
     accountChoices.hidden = false;
-    loginForm.hidden = true;
+    customerAccountInfo.hidden = true;
     signupForm.hidden = true;
+    loginForm.hidden = true;
     backToAccountBtn.hidden = true;
 });
+
 
 showLoginBtn.addEventListener("click", function() {
     accountChoices.hidden = true;
@@ -301,13 +308,19 @@ resetPasswordForm.addEventListener("submit", async function(event) {
 
 
 
-
+// Show the normal signup form
 showSignupBtn.addEventListener("click", function() {
     accountChoices.hidden = true;
     loginForm.hidden = true;
     signupForm.hidden = false;
+    customerAccountInfo.hidden = true;
     backToAccountBtn.hidden = false;
 });
+
+
+
+
+
 
 
 backToAccountBtn.addEventListener("click", function() {
@@ -333,10 +346,13 @@ signupForm.addEventListener("submit", async function(event) {
         sessionStorage.setItem("reviewReturnProfileId", reviewReturnProfileId);
     }
 
+    
+    
     const { error } = await supabase.auth.signUp({
-        email: email,
-        password: password
-    });
+    email: email,
+    password: password
+});
+
 
     if (error) {
         alert(error.message);

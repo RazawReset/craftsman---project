@@ -90,13 +90,6 @@ showSearchBtn.addEventListener("click", function() {
 
 
 
-// Show My Account
-showAccountBtn.addEventListener("click", function() {
-    searchSection.hidden = true;
-    registerSection.hidden = true;
-    accountSection.hidden = false;
-    myProfileSection.hidden = true;
-});
 
 
 
