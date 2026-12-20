@@ -1,4 +1,6 @@
 
+
+
 import { supabase, fetchProfiles, listenForNewProfiles } from "./supabase.js";
 import { CRAFTSMEN_JOBS, WORKERS_JOBS, CITIES } from "./data.js";
 import { translations } from "./translations.js";
@@ -109,39 +111,60 @@ function openPublicProfile(profile) {
 
         window.currentPublicProfile = profile;
 
+
+
     // Display the professional's information
-    publicProfileDetails.innerHTML = `
 
-        ${
-            profile.photo_url
-                ? `<img src="${profile.photo_url}" alt="Profile photo" width="150">`
-                : ""
-        }
+   publicProfileDetails.replaceChildren();
 
-        <h2>${profile.name}</h2>
+// Profile photo
+if (profile.photo_url) {
+    const photo = document.createElement("img");
+    photo.src = profile.photo_url;
+    photo.alt = "Profile photo";
+    photo.width = 150;
+    publicProfileDetails.appendChild(photo);
+}
 
-        <p>
-            ${translations[currentLanguage].role}:
-            ${profile.role === "craftsman"
-                ? translations[currentLanguage].craftsman
-                : translations[currentLanguage].worker}
-        </p>
+// Name
+const name = document.createElement("h2");
+name.textContent = profile.name || "";
+publicProfileDetails.appendChild(name);
 
-        <p>
-            ${translations[currentLanguage].city}:
-            ${getCityNames(profile)}
-        </p>
+// Role
+const role = document.createElement("p");
+role.textContent =
+    `${translations[currentLanguage].role}: ${
+        profile.role === "craftsman"
+            ? translations[currentLanguage].craftsman
+            : translations[currentLanguage].worker
+    }`;
+publicProfileDetails.appendChild(role);
 
-        <p>
-            ${translations[currentLanguage].job}:
-            ${getJobNames(profile)}
-        </p>
+// City
+const city = document.createElement("p");
+city.textContent =
+    `${translations[currentLanguage].city}: ${getCityNames(profile)}`;
+publicProfileDetails.appendChild(city);
 
-        <p>${translations[currentLanguage].phone}: ${profile.phone}</p>
+// Job
+const job = document.createElement("p");
+job.textContent =
+    `${translations[currentLanguage].job}: ${getJobNames(profile)}`;
+publicProfileDetails.appendChild(job);
 
-        <p>${profile.description || ""}</p>
+// Phone
+const phone = document.createElement("p");
+phone.textContent =
+    `${translations[currentLanguage].phone}: ${profile.phone || ""}`;
+publicProfileDetails.appendChild(phone);
 
-    `;
+// Description
+const description = document.createElement("p");
+description.textContent = profile.description || "";
+publicProfileDetails.appendChild(description);
+
+
 
     // Hide Search and show the public profile
     searchSection.hidden = true;
@@ -229,10 +252,15 @@ const currentUser = sessionData.session?.user;
 
         const stars = "⭐".repeat(review.rating);
 
-        reviewCard.innerHTML = `
-    <h3>${stars} ${review.rating}/5</h3>
-    <p>${review.comment || ""}</p>
-`;
+     const reviewTitle = document.createElement("h3");
+reviewTitle.textContent = `${stars} ${review.rating}/5`;
+
+const reviewText = document.createElement("p");
+reviewText.textContent = review.comment || "";
+
+reviewCard.append(reviewTitle, reviewText);
+
+
 
 if (currentUser && currentUser.id === review.reviewer_id) {
 
@@ -748,86 +776,127 @@ if (filteredProfiles.length === 0) {
         .replace(/\D/g, "")
         .replace(/^0/, "964");
 
-        card.innerHTML = `
-            ${
-        profile.photo_url
-            ? `<img
-                src="${profile.photo_url}"
-                alt="Profile photo"
-                class="profile-card-photo"
-            >`
-            : ""
-    }
-            <h3>${profile.name}</h3>
 
 
-      <button class="view-profile-btn" type="button">
-    View Full Profile
-</button>
 
-${
-    (() => {
-        const summary = reviewSummaries.get(profile.id);
 
-        if (!summary) {
-            return `<p>⭐ No reviews yet</p>`;
-        }
+        
 
-        return `
-            <p>
-                ⭐ ${summary.average}/5
-                (${summary.count} reviews)
-            </p>
-        `;
-    })()
+
+
+// Profile photo
+if (profile.photo_url) {
+    const photo = document.createElement("img");
+    photo.src = profile.photo_url;
+    photo.alt = "Profile photo";
+    photo.className = "profile-card-photo";
+    card.appendChild(photo);
 }
 
+// Professional name
+const name = document.createElement("h3");
+name.textContent = profile.name || "";
+card.appendChild(name);
 
-           <p>${translations[currentLanguage].role}: ${profile.role === "craftsman" ? translations[currentLanguage].craftsman : translations[currentLanguage].worker}</p>
-            <p>${translations[currentLanguage].city}: ${getCityNames(profile)}</p>
-            <p>${translations[currentLanguage].job}: ${getJobNames(profile)}</p>
+// View profile button
+const viewButton = document.createElement("button");
+viewButton.className = "view-profile-btn";
+viewButton.type = "button";
+viewButton.textContent = "View Full Profile";
+card.appendChild(viewButton);
+
+// Review summary
+const summary = reviewSummaries.get(profile.id);
+const reviewSummary = document.createElement("p");
+
+reviewSummary.textContent = summary
+    ? `⭐ ${summary.average}/5 (${summary.count} reviews)`
+    : "⭐ No reviews yet";
+
+card.appendChild(reviewSummary);
+
+// Role
+const roleText = document.createElement("p");
+roleText.textContent =
+    `${translations[currentLanguage].role}: ${
+        profile.role === "craftsman"
+            ? translations[currentLanguage].craftsman
+            : translations[currentLanguage].worker
+    }`;
+card.appendChild(roleText);
+
+// City
+const cityText = document.createElement("p");
+cityText.textContent =
+    `${translations[currentLanguage].city}: ${getCityNames(profile)}`;
+card.appendChild(cityText);
+
+// Job
+const jobText = document.createElement("p");
+jobText.textContent =
+    `${translations[currentLanguage].job}: ${getJobNames(profile)}`;
+card.appendChild(jobText);
+
+// Availability
+const availability = document.createElement("p");
+availability.textContent = profile.is_available
+    ? (
+        currentLanguage === "ku" ? "بەردەستە بۆ کار" :
+        currentLanguage === "ar" ? "متاح للعمل" :
+        "Available for work"
+    )
+    : (
+        currentLanguage === "ku" ? "بەردەست نییە بۆ کار" :
+        currentLanguage === "ar" ? "غير متاح للعمل" :
+        "Not available for work"
+    );
+card.appendChild(availability);
+
+// Phone
+const phoneText = document.createElement("p");
+phoneText.textContent =
+    `${translations[currentLanguage].phone}: ${profile.phone || ""}`;
+card.appendChild(phoneText);
+
+// Call link
+const callLink = document.createElement("a");
+callLink.href = `tel:${profile.phone || ""}`;
+callLink.textContent = `📞 ${translations[currentLanguage].call}`;
+card.appendChild(callLink);
+
+// WhatsApp link
+const whatsappLink = document.createElement("a");
+whatsappLink.href = `https://wa.me/${whatsappPhone}`;
+whatsappLink.target = "_blank";
+whatsappLink.rel = "noopener noreferrer";
+whatsappLink.textContent = `💚 ${translations[currentLanguage].whatsapp}`;
+card.appendChild(whatsappLink);
+
+// Share button
+const shareButtonElement = document.createElement("button");
+shareButtonElement.className = "share-profile-btn";
+shareButtonElement.type = "button";
+shareButtonElement.textContent =
+    `🔗 ${translations[currentLanguage].shareProfile}`;
+card.appendChild(shareButtonElement);
+
+// Description
+const description = document.createElement("p");
+description.textContent = profile.description || "";
+card.appendChild(description);
 
 
-            <p>
-    ${
-        profile.is_available
-            ? (
-                currentLanguage === "ku" ? "بەردەستە بۆ کار" :
-                currentLanguage === "ar" ? "متاح للعمل" :
-                "Available for work"
-            )
-            : (
-                currentLanguage === "ku" ? "بەردەست نییە بۆ کار" :
-                currentLanguage === "ar" ? "غير متاح للعمل" :
-                "Not available for work"
-            )
-    }
-</p>
 
 
+ const viewProfileButton = viewButton;
 
-
-           <p>${translations[currentLanguage].phone}: ${profile.phone}</p>
-            <a href="tel:${profile.phone}">📞 ${translations[currentLanguage].call}</a>
-                <a href="https://wa.me/${whatsappPhone}" target="_blank">
-                    💚 ${translations[currentLanguage].whatsapp}
-            </a>
-
-            <button class="share-profile-btn" type="button">
-             🔗 ${translations[currentLanguage].shareProfile}
-            </button>
-            <p>${profile.description}</p>
-        `;
-
-
-        const viewProfileButton = card.querySelector(".view-profile-btn");
 
 viewProfileButton.addEventListener("click", function() {
     openPublicProfile(profile);
 });
 
 
-        const shareButton = card.querySelector(".share-profile-btn");
+        const shareButton = shareButtonElement;
 
 shareButton.addEventListener("click", async function() {
 
