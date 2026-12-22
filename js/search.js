@@ -40,11 +40,18 @@ let currentLanguage = "ku";
 // Find a city by its ID
 function getCityName(cityId) {
 
-    const city = CITIES.find(function(item) {
-        return item.id === cityId;
-    });
+    for (const governorate of CITIES) {
 
-    return city ? city[currentLanguage] : "";
+        const place = governorate.places.find(function(item) {
+            return item.id === cityId;
+        });
+
+        if (place) {
+            return place[currentLanguage] ?? place.ku;
+        }
+    }
+
+    return "";
 }
 
 

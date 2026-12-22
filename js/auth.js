@@ -39,10 +39,12 @@ window.addEventListener("languageChanged", function(event) {
 
 
 
-function populateEditCheckboxes(container, items, selectedJobs = []) {
+function populateEditCheckboxes( container,items,selectedJobs = [],
+    role = activeProfile.role
+) {
     container.replaceChildren();
 
-    const groups = JOB_GROUPS[activeProfile.role] || [];
+    const groups = JOB_GROUPS[role] || [];
 
     groups.forEach(group => {
         const details = document.createElement("details");
@@ -79,32 +81,44 @@ function populateEditCheckboxes(container, items, selectedJobs = []) {
 }
 
 
+
 function populateEditCityCheckboxes(container, items, selectedCities = []) {
     container.replaceChildren();
 
-    for (const item of items) {
+    for (const governorate of items) {
         const details = document.createElement("details");
         const summary = document.createElement("summary");
 
-        summary.textContent = item[currentLanguage] ?? item.ku;
+        // Show the governorate in the selected language
+        summary.textContent =
+            governorate[currentLanguage] ?? governorate.ku;
 
-        const label = document.createElement("label");
-        const checkbox = document.createElement("input");
+        details.appendChild(summary);
 
-        checkbox.type = "checkbox";
-        checkbox.name = "edit-cities";
-        checkbox.value = item.id;
-        checkbox.checked = selectedCities.includes(item.id);
+        // Show the places inside this governorate
+        for (const place of governorate.places) {
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
 
-        label.append(
-            checkbox,
-            document.createTextNode(item[currentLanguage] ?? item.ku)
-        );
+            checkbox.type = "checkbox";
+            checkbox.name = "edit-cities";
+            checkbox.value = place.id;
+            checkbox.checked = selectedCities.includes(place.id);
 
-        details.append(summary, label);
-        container.append(details);
+            label.append(
+                checkbox,
+                document.createTextNode(
+                    place[currentLanguage] ?? place.ku
+                )
+            );
+
+            details.appendChild(label);
+        }
+
+        container.appendChild(details);
     }
 }
+
 
 
 function getProfileNames(ids, items) {
@@ -243,6 +257,8 @@ const profilePhotoInput = document.getElementById("profile-photo-input");
 
 const myProfilePhoto = document.getElementById("my-profile-photo");
 const editProfileBtn = document.getElementById("edit-profile-btn");
+const editRoleSelect = document.getElementById("edit-role");
+
 const deleteProfileBtn = document.getElementById("delete-profile-btn");
 const editProfileForm = document.getElementById("edit-profile-form");
 const cancelEditBtn = document.getElementById("cancel-edit-btn");
@@ -596,6 +612,8 @@ editProfileBtn.addEventListener("click", function() {
 
     if (!activeProfile) return;
 
+    editRoleSelect.value = activeProfile.role;
+
     document.getElementById("edit-name").value = activeProfile.name;
     document.getElementById("edit-phone").value = activeProfile.phone;
     document.getElementById("edit-description").value =
@@ -624,11 +642,32 @@ editProfileBtn.addEventListener("click", function() {
 
     let availableJobs;
 
-    if (activeProfile.role === "craftsman") {
+   if (editRoleSelect.value === "craftsman") {
+    availableJobs = CRAFTSMEN_JOBS;
+} else {
+    availableJobs = WORKERS_JOBS;
+}
+
+
+
+editRoleSelect.addEventListener("change", function() {
+    let availableJobs;
+
+    if (editRoleSelect.value === "craftsman") {
         availableJobs = CRAFTSMEN_JOBS;
     } else {
         availableJobs = WORKERS_JOBS;
     }
+
+    populateEditCheckboxes(
+        document.getElementById("edit-jobs-container"),
+        availableJobs,
+        [],
+        editRoleSelect.value
+    );
+});
+
+
 
     // Get the saved professions
     const selectedJobs = activeProfile.jobs?.length

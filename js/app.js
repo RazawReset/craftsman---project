@@ -169,39 +169,49 @@ function populateJobCheckboxes(items, lang = currentLanguage) {
 
 
 // Create city checkboxes
+
 function populateCityCheckboxes(items, lang = currentLanguage) {
-  const selectedCities = new Set(
-    Array.from(
-      citiesContainer.querySelectorAll('input[name="reg-cities"]:checked')
-    ).map(checkbox => checkbox.value)
-  );
-
-  citiesContainer.replaceChildren();
-
-  items.forEach(item => {
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-
-    summary.textContent = item[lang] ?? item.ku;
-
-    const label = document.createElement("label");
-    const checkbox = document.createElement("input");
-
-    checkbox.type = "checkbox";
-    checkbox.name = "reg-cities";
-    checkbox.value = item.id;
-    checkbox.checked = selectedCities.has(item.id);
-
-    label.append(
-      checkbox,
-      document.createTextNode(item[lang] ?? item.ku)
+    const selectedCities = new Set(
+        Array.from(
+            citiesContainer.querySelectorAll(
+                'input[name="reg-cities"]:checked'
+            )
+        ).map(checkbox => checkbox.value)
     );
 
-    details.append(summary, label);
-    citiesContainer.appendChild(details);
-  });
-}
+    citiesContainer.replaceChildren();
 
+    items.forEach(governorate => {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+
+        summary.textContent =
+            governorate[lang] ?? governorate.ku;
+
+        details.appendChild(summary);
+
+        governorate.places.forEach(place => {
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.name = "reg-cities";
+            checkbox.value = place.id;
+            checkbox.checked = selectedCities.has(place.id);
+
+            label.append(
+                checkbox,
+                document.createTextNode(
+                    place[lang] ?? place.ku
+                )
+            );
+
+            details.appendChild(label);
+        });
+
+        citiesContainer.appendChild(details);
+    });
+}
 
 
 
