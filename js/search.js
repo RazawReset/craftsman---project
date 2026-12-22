@@ -32,7 +32,7 @@ const jobFilter = document.getElementById("filter-job");
 let allProfiles = [];
 let currentLanguage = "ku";
 
-
+let cachedReviewSummaries = new Map();
 // ==================================
 // SEARCH HELPERS
 // ==================================
@@ -86,7 +86,7 @@ function getJobName(jobId) {
         return item.id === jobId;
     });
 
-    return job ? job[currentLanguage] : "";
+    return job ? (job[currentLanguage] ?? job.ku) : "";
 }
 
 // Get ALL professions belonging to one profile
@@ -128,7 +128,7 @@ function openPublicProfile(profile) {
 if (profile.photo_url) {
     const photo = document.createElement("img");
     photo.src = profile.photo_url;
-    photo.alt = "Profile photo";
+    photo.alt = translations[currentLanguage].profilePhoto;
     photo.width = 150;
     publicProfileDetails.appendChild(photo);
 }
@@ -213,7 +213,7 @@ async function loadProfessionalReviews(profile) {
     const reviewsSummary = document.getElementById("reviews-summary");
 
     // Show a loading message
-    reviewsList.textContent = "Loading reviews...";
+    reviewsList.textContent = translations[currentLanguage].loadingReviews;
 
     // Get reviews belonging to this professional
     const { data: reviews, error } = await supabase
@@ -224,16 +224,16 @@ async function loadProfessionalReviews(profile) {
 
     if (error) {
         console.error("Could not load reviews:", error);
-        reviewsList.textContent = "Could not load reviews.";
+        reviewsList.textContent = translations[currentLanguage].couldNotLoadReviews;
         return;
     }
 
     // No reviews yet
-    if (reviews.length === 0) {
-        reviewsSummary.textContent = "⭐ No reviews yet";
-        reviewsList.textContent = "Be the first to review this professional!";
-        return;
-    }
+   if (reviews.length === 0) {
+    reviewsSummary.textContent = "⭐ " + translations[currentLanguage].noReviewsYet;
+    reviewsList.textContent = translations[currentLanguage].beFirstToReview;
+    return;
+}
 
     // Calculate average rating
     const total = reviews.reduce(function(sum, review) {
@@ -244,7 +244,7 @@ async function loadProfessionalReviews(profile) {
 
     // Display rating summary
     reviewsSummary.textContent =
-        `⭐ ${average}/5 (${reviews.length} reviews)`;
+       `⭐ ${average}/5 (${reviews.length} ${translations[currentLanguage].reviews})`
 
     // Display individual reviews
     reviewsList.innerHTML = "";
@@ -272,11 +272,11 @@ reviewCard.append(reviewTitle, reviewText);
 if (currentUser && currentUser.id === review.reviewer_id) {
 
     const editButton = document.createElement("button");
-    editButton.textContent = "Edit";
+    editButton.textContent = translations[currentLanguage].edit;
     editButton.type = "button";
 
     const deleteButton = document.createElement("button");
-    deleteButton.textContent = "Delete";
+    deleteButton.textContent = translations[currentLanguage].delete;
     deleteButton.type = "button";
 
     reviewCard.append(editButton, deleteButton);
@@ -305,13 +305,14 @@ for (let i = 1; i <= 5; i++) {
 
     const commentInput = document.createElement("textarea");
     commentInput.value = review.comment || "";
-    commentInput.placeholder = "Edit your comment...";
+    commentInput.placeholder = translations[currentLanguage].editCommentPlaceholder;
+
 
     const saveButton = document.createElement("button");
-    saveButton.textContent = "Save";
+    saveButton.textContent = translations[currentLanguage].save;
 
     const cancelButton = document.createElement("button");
-    cancelButton.textContent = "Cancel";
+    cancelButton.textContent = translations[currentLanguage].cancel;
 
     editBox.append(ratingSelect, commentInput, saveButton, cancelButton);
     reviewCard.append(editBox);
@@ -338,7 +339,7 @@ for (let i = 1; i <= 5; i++) {
             .eq("reviewer_id", currentUser.id);
 
         if (error) {
-            alert("Could not edit review: " + error.message);
+           alert(translations[currentLanguage].reviewError + ": " + error.message);
             return;
         }
 
@@ -351,8 +352,9 @@ for (let i = 1; i <= 5; i++) {
 
     deleteButton.addEventListener("click", async function() {
 
-    const confirmed = confirm("Are you sure you want to delete your review?");
 
+
+    const confirmed = confirm(translations[currentLanguage].deleteReviewConfirm);
     if (!confirmed) return;
 
     const { error } = await supabase
@@ -362,7 +364,7 @@ for (let i = 1; i <= 5; i++) {
         .eq("reviewer_id", currentUser.id);
 
     if (error) {
-        alert("Could not delete review: " + error.message);
+       alert(translations[currentLanguage].reviewError + ": " + error.message);
         return;
     }
 
@@ -438,7 +440,7 @@ ratingStars.addEventListener("click", function(event) {
 
     // Show the selected rating
     selectedRatingText.textContent =
-        `You selected ${selectedRating} out of 5 stars`;
+    `${translations[currentLanguage].ratingSelected}: ${selectedRating}/5`;
 
 });
 
@@ -449,7 +451,7 @@ submitReviewBtn.addEventListener("click", async function() {
     const profile = window.currentPublicProfile;
 
     if (!profile) {
-        reviewMessage.textContent = "Please open a professional profile first.";
+        reviewMessage.textContent = translations[currentLanguage].mustOpenProfile;
         return;
     }
 
@@ -457,7 +459,7 @@ submitReviewBtn.addEventListener("click", async function() {
 const { data, error } = await supabase.auth.getSession();
 
 if (error) {
-    reviewMessage.textContent = error.message;
+    reviewMessage.textContent = translations[currentLanguage].reviewError;
     return;
 }
 
@@ -474,13 +476,13 @@ if (!user) {
 
     // Prevent users from reviewing their own professional profile
 if (user.id === profile.user_id) {
-    reviewMessage.textContent = "You cannot review your own profile.";
+    reviewMessage.textContent = translations[currentLanguage].cannotReviewOwnProfile;
     return;
 }
 
 // Make sure a rating was selected
 if (selectedRating === 0) {
-    reviewMessage.textContent = "Please choose a star rating first.";
+    reviewMessage.textContent = translations[currentLanguage].chooseRatingError;
     return;
 }
 
@@ -499,17 +501,17 @@ const { error: reviewError } = await supabase
 
 if (reviewError) {
     console.error("Review error:", reviewError);
-    reviewMessage.textContent = reviewError.message;
+    reviewMessage.textContent = translations[currentLanguage].reviewError;
     return;
 }
 
 // Show success and clear the form
-reviewMessage.textContent = "Your review was submitted successfully!";
+reviewMessage.textContent = translations[currentLanguage].reviewSubmitted;
 
 selectedRating = 0;
 reviewComment.value = "";
 commentCounter.textContent = "0 / 1000";
-selectedRatingText.textContent = "No rating selected";
+selectedRatingText.textContent = translations[currentLanguage].noRatingSelected;
 
 ratingStars.querySelectorAll("button").forEach(function(star) {
     star.textContent = "☆";
@@ -665,17 +667,25 @@ async function getReviewSummaries() {
 // 2. LOAD AND DISPLAY PROFILES
 // ==================================
 
-async function loadProfiles() {
+async function loadProfiles(useCache = false) {
     
 
     
     // Show loading message
+    if (!useCache) {
     resultsList.textContent = translations[currentLanguage].loadingProfiles;
+}
 
     // Get profiles from Supabase
-    const profiles = await fetchProfiles();
-    // Get ratings and review counts
-    const reviewSummaries = await getReviewSummaries();
+    const profiles = useCache && allProfiles.length > 0
+    ? allProfiles
+    : await fetchProfiles();
+
+if (!useCache || cachedReviewSummaries.size === 0) {
+    cachedReviewSummaries = await getReviewSummaries();
+}
+
+const reviewSummaries = cachedReviewSummaries;
 
     console.log(profiles);
 
@@ -795,7 +805,7 @@ if (filteredProfiles.length === 0) {
 if (profile.photo_url) {
     const photo = document.createElement("img");
     photo.src = profile.photo_url;
-    photo.alt = "Profile photo";
+    photo.alt = translations[currentLanguage].profilePhoto;
     photo.className = "profile-card-photo";
     card.appendChild(photo);
 }
@@ -809,7 +819,7 @@ card.appendChild(name);
 const viewButton = document.createElement("button");
 viewButton.className = "view-profile-btn";
 viewButton.type = "button";
-viewButton.textContent = "View Full Profile";
+viewButton.textContent = translations[currentLanguage].viewFullProfile;
 card.appendChild(viewButton);
 
 // Review summary
@@ -817,8 +827,8 @@ const summary = reviewSummaries.get(profile.id);
 const reviewSummary = document.createElement("p");
 
 reviewSummary.textContent = summary
-    ? `⭐ ${summary.average}/5 (${summary.count} reviews)`
-    : "⭐ No reviews yet";
+    ? `⭐ ${summary.average}/5 (${summary.count} ${translations[currentLanguage].reviews})`
+    : "⭐ " + translations[currentLanguage].noReviewsYet;
 
 card.appendChild(reviewSummary);
 
@@ -847,16 +857,9 @@ card.appendChild(jobText);
 // Availability
 const availability = document.createElement("p");
 availability.textContent = profile.is_available
-    ? (
-        currentLanguage === "ku" ? "بەردەستە بۆ کار" :
-        currentLanguage === "ar" ? "متاح للعمل" :
-        "Available for work"
-    )
-    : (
-        currentLanguage === "ku" ? "بەردەست نییە بۆ کار" :
-        currentLanguage === "ar" ? "غير متاح للعمل" :
-        "Not available for work"
-    );
+    ? translations[currentLanguage].available
+    : translations[currentLanguage].unavailable;
+
 card.appendChild(availability);
 
 // Phone
@@ -907,11 +910,11 @@ viewProfileButton.addEventListener("click", function() {
 
 shareButton.addEventListener("click", async function() {
 
-    const profileText = `
-        Name: ${profile.name}
-        City: ${profile.city}
-        Job: ${getJobNames(profile)}
-        Phone: ${profile.phone}
+   const profileText = `
+        ${translations[currentLanguage].name}: ${profile.name}
+        ${translations[currentLanguage].city}: ${getCityNames(profile)}
+        ${translations[currentLanguage].job}: ${getJobNames(profile)}
+        ${translations[currentLanguage].phone}: ${profile.phone}
     `;
 
     if (navigator.share) {
@@ -921,7 +924,7 @@ shareButton.addEventListener("click", async function() {
         });
     } else {
         await navigator.clipboard.writeText(profileText);
-        alert("Profile copied!");
+        alert(translations[currentLanguage].profileCopied);
     }
 
 });
@@ -1083,15 +1086,25 @@ function showSuggestions(searchText) {
 
 
 // Listen for language changes
+
 window.addEventListener("languageChanged", function(event) {
 
     currentLanguage = event.detail;
 
     fillCityDropdown();
     fillJobDropdown();
-    loadProfiles();
+    loadProfiles(true);
+
+    // Refresh the open public profile in the new language
+    if (
+        window.currentPublicProfile &&
+        !publicProfileSection.hidden
+    ) {
+        openPublicProfile(window.currentPublicProfile);
+    }
 
 });
+
 
 // Listen for new profiles from Supabase
 listenForNewProfiles((payload) => {

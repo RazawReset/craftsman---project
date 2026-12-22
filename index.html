@@ -14,8 +14,8 @@
         گەڕان
     </button>
 
-    <button id="show-account-btn" type="button">
-        My Account
+    <button id="show-account-btn" data-i18n="myAccount">
+    هەژماری من
     </button>
 
     <div id="language-buttons">
@@ -66,145 +66,140 @@
 
 
 
+
+
 <!-- PUBLIC PROFESSIONAL PROFILE -->
 <section id="public-profile-section" hidden>
 
-    <button id="back-to-search-btn" type="button">
-        ← Back to Search
+    <button id="back-to-search-btn" type="button" data-i18n="backToSearch">
+        ← گەڕانەوە بۆ گەڕان
     </button>
 
     <div id="public-profile-details"></div>
 
     <section id="reviews-section">
 
-        <h2>Reviews & Ratings</h2>
+        <h2 data-i18n="reviewsRatings">هەڵسەنگاندن و پێداچوونەوەکان</h2>
 
         <div id="reviews-summary"></div>
 
         <div id="reviews-list"></div>
 
         <!-- WRITE A REVIEW -->
-<div id="write-review-section">
+        <div id="write-review-section">
 
-    <h3>Write a Review</h3>
+            <h3 data-i18n="writeReview">نووسینی پێداچوونەوە</h3>
 
-    <p>Choose your rating:</p>
+            <p data-i18n="chooseRating">هەڵسەنگاندنەکەت هەڵبژێرە:</p>
 
-    <div id="rating-stars">
-        <button type="button" data-rating="1">☆</button>
-        <button type="button" data-rating="2">☆</button>
-        <button type="button" data-rating="3">☆</button>
-        <button type="button" data-rating="4">☆</button>
-        <button type="button" data-rating="5">☆</button>
-    </div>
+            <div id="rating-stars">
+                <button type="button" data-rating="1">☆</button>
+                <button type="button" data-rating="2">☆</button>
+                <button type="button" data-rating="3">☆</button>
+                <button type="button" data-rating="4">☆</button>
+                <button type="button" data-rating="5">☆</button>
+            </div>
 
-    <p id="selected-rating">No rating selected</p>
-     
-    <label for="review-comment">Write your comment:</label>
+            <p id="selected-rating" data-i18n="noRatingSelected">
+                هیچ هەڵسەنگاندنێک هەڵنەبژێردراوە
+            </p>
 
-<textarea
-    id="review-comment"
-    maxlength="1000"
-    rows="4"
-    placeholder="Share your experience..."
-></textarea>
+            <label for="review-comment" data-i18n="writeComment">
+                لێدوانەکەت بنووسە:
+            </label>
 
-<p id="comment-counter">0 / 1000</p>
+            <textarea
+                id="review-comment"
+                maxlength="1000"
+                rows="4"
+                placeholder="ئەزموونەکەت هاوبەش بکە..."
+                data-i18n-placeholder="shareExperience"
+            ></textarea>
 
-<button id="submit-review-btn" type="button">
-    Submit Review
-</button>
+            <p id="comment-counter">0 / 1000</p>
 
-<p id="review-message"></p>
+            <button id="submit-review-btn" type="button" data-i18n="submitReview">
+                ناردنی پێداچوونەوە
+            </button>
 
+            <p id="review-message"></p>
 
-
-</div>
+        </div>
 
     </section>
+
 
 </section>
 
 
 
-
-
-
 <section id="my-profile-section" hidden>
 
-    <h1>My Profile</h1>
+    <h1 data-i18n="myProfile">پرۆفایلی من</h1>
 
-    <!-- Profile photo -->
     <img
         id="my-profile-photo"
-        alt="My profile photo"
+        alt="وێنەی پرۆفایلی من"
         hidden
         width="150"
     >
 
-    
-
     <div id="my-profile-details"></div>
 
-    <button id="edit-profile-btn" type="button">
-        Edit Profile
+    <button id="edit-profile-btn" type="button" data-i18n="editProfile">
+        دەستکاریکردنی پرۆفایل
     </button>
 
-    <button id="delete-profile-btn" type="button">
-        Delete My Profile
+    <button id="delete-profile-btn" type="button" data-i18n="deleteMyProfile">
+        سڕینەوەی پرۆفایلی من
     </button>
 
-    <button id="sign-out-btn" type="button">
-        Sign Out
+    <button id="sign-out-btn" type="button" data-i18n="signOut">
+        چوونەدەرەوە
     </button>
 
     <form id="edit-profile-form" hidden>
 
-        <label for="edit-name">Name</label>
+        <label for="edit-name" data-i18n="name">ناو</label>
         <input id="edit-name" type="text" required>
 
+        <label for="edit-role" data-i18n="role">جۆری کار</label>
+        <select id="edit-role" required>
+            <option value="craftsman" data-i18n="craftsman">وەستا</option>
+            <option value="worker" data-i18n="worker">کرێکار</option>
+        </select>
 
-        <label for="edit-role">Role</label>
-
-<select id="edit-role" required>
-    <option value="craftsman">Craftsman</option>
-    <option value="worker">Worker</option>
-</select>
-
-
-        <label>City</label>
+        <label data-i18n="city">شار</label>
         <div id="edit-cities-container"></div>
 
-        <label>Profession</label>
+        <label data-i18n="job">پیشە</label>
         <div id="edit-jobs-container"></div>
 
-        <label for="edit-phone">Phone</label>
+        <label for="edit-phone" data-i18n="phone">ژمارەی تەلەفۆن</label>
         <input id="edit-phone" type="tel" required>
 
-        <label for="edit-description">Description</label>
+        <label for="edit-description" data-i18n="description">دەربارە</label>
         <textarea id="edit-description"></textarea>
 
+        <input
+            id="profile-photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+        >
 
-   
+        <button type="submit" data-i18n="saveChanges">
+            پاشەکەوتکردنی گۆڕانکارییەکان
+        </button>
 
-<input
-    id="profile-photo-input"
-    type="file"
-    accept="image/jpeg,image/png,image/webp"
->
-
-
-
-        <button type="submit">Save Changes</button>
-        <button type="button" id="cancel-edit-btn">
-            Cancel
+        <button type="button" id="cancel-edit-btn" data-i18n="cancel">
+            هەڵوەشاندنەوە
         </button>
 
     </form>
 
 </section>
 
-
+   
 
 
 
@@ -250,9 +245,9 @@
         </textarea>
         
 
-        <label for="reg-photo-input">
-         
-        </label>
+        <label for="reg-photo-input" data-i18n="profilePhoto">
+    وێنەی پرۆفایلی خۆت هەڵبژێرە
+</label>
 
     <input
     id="reg-photo-input"
@@ -271,106 +266,115 @@
 
     </section>
 
-  <section id="account-section" hidden>
+ 
 
-    <h1>My Account</h1>
+    
+<section id="account-section" hidden>
 
-         <div id="account-choices">
+    <h1 data-i18n="myAccount">هەژماری من</h1>
 
-    <h2>Welcome!</h2>
-    <p>Choose how you want to continue.</p>
+    <div id="account-choices">
 
-    <button id="show-login-btn" type="button">
-        Sign In
-    </button>
+        <h2 data-i18n="welcome">بەخێربێیت!</h2>
+        <p data-i18n="chooseContinue">چۆن دەتەوێت بەردەوام بیت؟</p>
 
-    <button id="show-signup-btn" type="button">
-        Create Account
-    </button>
+        <button id="show-login-btn" type="button" data-i18n="signIn">
+            چوونەژوورەوە
+        </button>
 
-   
+        <button id="show-signup-btn" type="button" data-i18n="createAccount">
+            دروستکردنی هەژمار
+        </button>
 
-</div>
+    </div>
 
- <div id="signup-type-choices" hidden>
-        
+    <div id="signup-type-choices" hidden>
 
-    <h3>What type of account do you need?</h3>
+        <h3 data-i18n="accountType">چەند جۆرێک هەژمار هەیە؟</h3>
 
-    <button id="professional-account-btn" type="button">
-        Craftsman / Worker
-    </button>
-
-    <button id="customer-account-btn" type="button">
-        Normal Person
-    </button>
-
-</div>
-
-<div id="customer-account-info" hidden>
-
-    <h2>My Customer Account</h2>
-
-    <p>You are signed in successfully!</p>
-
-    <button id="create-professional-profile-btn" type="button">
-    Create Professional Profile
+        <button id="professional-account-btn" type="button">
+    <span data-i18n="craftsman">وەستا</span> /
+    <span data-i18n="worker">کرێکار</span>
 </button>
 
-    <button id="customer-sign-out-btn" type="button">
-        Sign Out
+        <button id="customer-account-btn" type="button" data-i18n="normalPerson">
+            کەسی ئاسایی
+        </button>
+
+    </div>
+
+    <div id="customer-account-info" hidden>
+
+        <h2 data-i18n="customerAccount">هەژماری کڕیار</h2>
+
+        <p data-i18n="signedInSuccess">بە سەرکەوتوویی چوویتە ژوورەوە!</p>
+
+        <button id="create-professional-profile-btn" type="button" data-i18n="createProfessionalProfile">
+            دروستکردنی پرۆفایلی پیشەیی
+        </button>
+
+        <button id="customer-sign-out-btn" type="button" data-i18n="signOut">
+            چوونەدەرەوە
+        </button>
+
+    </div>
+
+    <button id="back-to-account-btn" type="button" hidden data-i18n="back">
+        ← گەڕانەوە
     </button>
 
-</div>
-
-
-
-  <button id="back-to-account-btn" type="button" hidden>
-    ← Back
-    </button>
-    
-<!-- create acount form -->
+    <!-- CREATE ACCOUNT FORM -->
     <form id="signup-form" hidden>
 
-        <label for="signup-email">Email</label>
+        <label for="signup-email" data-i18n="email">ئیمەیڵ</label>
         <input id="signup-email" type="email" required>
 
-        <label for="signup-password">Password</label>
+        <label for="signup-password" data-i18n="password">وشەی نهێنی</label>
         <input id="signup-password" type="password" minlength="8" required>
 
-        <button type="submit">Create Account</button>
+        <button type="submit" data-i18n="createAccount">
+            دروستکردنی هەژمار
+        </button>
 
     </form>
 
+    <!-- SIGN IN FORM -->
+    <form id="login-form" hidden>
 
-    
+        <label for="login-email" data-i18n="email">ئیمەیڵ</label>
+        <input id="login-email" type="email" required>
 
-    <!-- create singn in form -->
+        <label for="login-password" data-i18n="password">وشەی نهێنی</label>
+        <input id="login-password" type="password" required>
 
-<form id="login-form"   hidden>
+        <button id="forgot-password-btn" type="button" data-i18n="forgotPassword">
+            وشەی نهێنیت لەبیرکردووە؟
+        </button>
 
-    <label for="login-email">Email</label>
-    <input id="login-email" type="email" required>
+        <button type="submit" data-i18n="signIn">
+            چوونەژوورەوە
+        </button>
 
-    <label for="login-password">Password</label>
-    <input id="login-password" type="password" required>
-
-    <button id="forgot-password-btn" type="button">
-    Forgot Password?
-</button>
-    <button type="submit">Sign In</button>
-
-</form>
+    </form>
 
 </section>
 
+
+ 
+
+    
+
+
  <section id="reset-password-section" hidden>
 
-    <h1>Choose a New Password</h1>
+    <h1 data-i18n="chooseNewPassword">وشەیەکی نهێنی نوێ هەڵبژێرە</h1>
 
     <form id="reset-password-form">
 
-        <label for="new-password">New Password</label>
+        <label for="new-password" data-i18n="newPassword">
+            وشەی نهێنی نوێ
+        </label>
+
         <input
             id="new-password"
             type="password"
@@ -378,8 +382,8 @@
             required
         >
 
-        <button type="submit">
-            Save New Password
+        <button type="submit" data-i18n="saveNewPassword">
+            پاشەکەوتکردنی وشەی نهێنی نوێ
         </button>
 
     </form>

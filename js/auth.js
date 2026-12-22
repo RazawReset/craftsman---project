@@ -31,10 +31,18 @@ window.addEventListener("reviewAuthRequested", function(event) {
 
 });
 
-
+//this
 
 window.addEventListener("languageChanged", function(event) {
     currentLanguage = event.detail;
+
+    if (activeProfile && !editProfileForm.hidden) {
+        editProfileBtn.click();
+    }
+
+    if (activeProfile && !myProfileDetails.hidden) {
+        renderMyProfileDetails();
+    }
 });
 
 
@@ -50,7 +58,7 @@ function populateEditCheckboxes( container,items,selectedJobs = [],
         const details = document.createElement("details");
         const summary = document.createElement("summary");
 
-        summary.textContent = group.id;
+        summary.textContent = group[currentLanguage] ?? group.ku;
         details.appendChild(summary);
 
         const groupJobs = items.filter(item =>
@@ -121,14 +129,20 @@ function populateEditCityCheckboxes(container, items, selectedCities = []) {
 
 
 
+
 function getProfileNames(ids, items) {
+    const allItems = items.flatMap(item =>
+        item.places ? item.places : [item]
+    );
+
     return (ids || [])
         .map(id => {
-            const item = items.find(item => item.id === id);
+            const item = allItems.find(item => item.id === id);
             return item ? (item[currentLanguage] ?? item.ku) : id;
         })
         .join(", ");
 }
+
 
 
 function renderMyProfileDetails() {
@@ -145,18 +159,18 @@ function renderMyProfileDetails() {
         ? CRAFTSMEN_JOBS
         : WORKERS_JOBS;
 
-    myProfileDetails.innerHTML = `
-        <p>Name: ${activeProfile.name}</p>
-        <p>Role: ${activeProfile.role}</p>
-        <p>City: ${getProfileNames(profileCities, CITIES)}</p>
-        <p>Job: ${getProfileNames(profileJobs, availableJobs)}</p>
-        <p>Phone: ${activeProfile.phone}</p>
-        <p>Description: ${activeProfile.description}</p>
+   myProfileDetails.innerHTML = `
+        <p>${translations[currentLanguage].name}: ${activeProfile.name}</p>
+        <p>${translations[currentLanguage].role}: ${activeProfile.role === "craftsman" ? translations[currentLanguage].craftsman : translations[currentLanguage].worker}</p>
+        <p>${translations[currentLanguage].city}: ${getProfileNames(profileCities, CITIES)}</p>
+        <p>${translations[currentLanguage].job}: ${getProfileNames(profileJobs, availableJobs)}</p>
+        <p>${translations[currentLanguage].phone}: ${activeProfile.phone}</p>
+        <p>${translations[currentLanguage].description}: ${activeProfile.description}</p>
 
-       ${activeProfile.is_available ? "Available for work" : "Not available for work"}
+       ${activeProfile.is_available ? translations[currentLanguage].available : translations[currentLanguage].unavailable}
 
         <button id="toggle-availability-btn" type="button">
-            ${activeProfile.is_available ? "Set Not Available" : "Set Available"}
+           ${activeProfile.is_available ? translations[currentLanguage].setNotAvailable : translations[currentLanguage].setAvailable}
         </button>
     `;
 
@@ -185,7 +199,7 @@ console.log("NEW VALUE:", newAvailability);
 
         if (error) {
             console.error("Availability update failed:", error);
-            alert("Could not update availability.");
+            alert(translations[currentLanguage].profileUpdateError);
             availabilityBtn.disabled = false;
             return;
         }
@@ -269,7 +283,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
     // Make sure the user has a profile
     if (!activeUser || !activeProfile) {
-        alert("Please create your profile first.");
+        alert(translations[currentLanguage].profileRequiredForPhoto);
         return;
     }
 
@@ -282,14 +296,14 @@ profilePhotoInput.addEventListener("change", async function() {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
-        alert("Please choose a JPG, PNG, or WEBP image.");
+       alert(translations[currentLanguage].invalidPhotoType);
         profilePhotoInput.value = "";
         return;
     }
 
     // Check the file size (300 KB maximum)
     if (file.size > 300 * 1024) {
-        alert("Your photo must be smaller than 300 KB.");
+        alert(translations[currentLanguage].photoTooLarge);
         profilePhotoInput.value = "";
         return;
     }
@@ -307,7 +321,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
     if (uploadError) {
         console.error(uploadError);
-        alert("Photo upload failed: " + uploadError.message);
+        alert(translations[currentLanguage].photoUploadError);
         return;
     }
 
@@ -329,7 +343,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
     if (updateError) {
         console.error(updateError);
-        alert("Photo uploaded, but saving its URL failed: " + updateError.message);
+       alert(translations[currentLanguage].profileUpdateError);
         return;
     }
 
@@ -339,7 +353,7 @@ profilePhotoInput.addEventListener("change", async function() {
     myProfilePhoto.src = photoUrl;
     myProfilePhoto.hidden = false;
 
-    alert("Profile photo uploaded successfully!");
+    alert(translations[currentLanguage].photoUploaded);
 
 });
 
@@ -384,7 +398,7 @@ forgotPasswordBtn.addEventListener("click", async function() {
     const email = document.getElementById("login-email").value.trim();
 
     if (!email) {
-        alert("Please enter your email first.");
+        alert(translations[currentLanguage].forgotPasswordEmailRequired);
         return;
     }
 
@@ -393,11 +407,11 @@ forgotPasswordBtn.addEventListener("click", async function() {
 });
 
     if (error) {
-        alert(error.message);
+        alert(translations[currentLanguage].passwordResetError);
         return;
     }
 
-    alert("Password recovery email sent! Please check your inbox.");
+    alert(translations[currentLanguage].passwordResetEmailSent);
 });
 
 resetPasswordForm.addEventListener("submit", async function(event) {
@@ -410,11 +424,11 @@ resetPasswordForm.addEventListener("submit", async function(event) {
     });
 
     if (error) {
-        alert(error.message);
+       alert(translations[currentLanguage].passwordUpdateError);
         return;
     }
 
-    alert("Your password has been changed successfully!");
+    alert(translations[currentLanguage].passwordUpdateSuccess);
 
     resetPasswordForm.reset();
     resetPasswordSection.hidden = true;
@@ -471,11 +485,11 @@ signupForm.addEventListener("submit", async function(event) {
 
 
     if (error) {
-        alert(error.message);
+        alert(translations[currentLanguage].signupError);
         return;
     }
 
-    alert("Account created! Check your email to confirm it.");
+alert(translations[currentLanguage].accountCreated);
 
     signupForm.reset();
 });
@@ -492,7 +506,7 @@ async function openUserPage(user) {
 
     if (error) {
         console.error("Error finding profile:", error);
-        alert("Something went wrong. Please try again.");
+        alert(translations[currentLanguage].profileLoadError);
         return;
     }
 
@@ -548,7 +562,7 @@ renderMyProfileDetails();
     loginForm.hidden = true;
     backToAccountBtn.hidden = true;
 
-}
+  }
 
 }
 
@@ -566,12 +580,12 @@ loginForm.addEventListener("submit", async function(event) {
     });
 
     if (error) {
-        alert(error.message);
+       alert(translations[currentLanguage].loginError);
         return;
     }
 
    
-    alert("You signed in successfully!");
+    alert(translations[currentLanguage].loginSuccess);
 
 // Remember the signed-in customer
 activeUser = data.user;
@@ -712,8 +726,7 @@ const selectedJobs = Array.from(
 
 // Make sure at least one profession is selected
 if (selectedJobs.length === 0) {
-    alert("Please choose at least one profession.");
-    return;
+    alert(translations[currentLanguage].jobRequired);return;
 }
 
 
@@ -727,7 +740,7 @@ const selectedCities = Array.from(
 
 // Make sure at least one city is selected
 if (selectedCities.length === 0) {
-    alert("Please choose at least one city.");
+alert(translations[currentLanguage].cityRequired);
     return;
 }
 
@@ -766,7 +779,7 @@ const updatedProfile = {
 
     if (error) {
         console.error("Error updating profile:", error);
-        alert(error.message);
+        alert(translations[currentLanguage].profileUpdateError);
         return;
     }
 
@@ -783,7 +796,7 @@ renderMyProfileDetails();
     myProfileDetails.hidden = false;
     editProfileBtn.hidden = false;
 
-    alert("Profile updated successfully!");
+    alert(translations[currentLanguage].profileUpdateSuccess);
 });
 
 
@@ -792,9 +805,9 @@ deleteProfileBtn.addEventListener("click", async function() {
 
     if (!activeProfile || !activeUser) return;
 
-    const confirmed = confirm(
-        "Are you sure you want to delete your profile? This cannot be undone."
-    );
+   const confirmed = confirm(
+    translations[currentLanguage].profileDeleteConfirm
+);
 
     if (!confirmed) return;
 
@@ -804,13 +817,13 @@ deleteProfileBtn.addEventListener("click", async function() {
         .eq("id", activeProfile.id)
         .eq("user_id", activeUser.id);
 
-    if (error) {
-        console.error("Error deleting profile:", error);
-        alert(error.message);
-        return;
-    }
+   if (error) {
+    console.error("Error deleting profile:", error);
+    alert(translations[currentLanguage].profileUpdateError);
+    return;
+}
 
-    alert("Your profile has been deleted!");
+    alert(translations[currentLanguage].profileDeleteSuccess);
 
     activeProfile = null;
 
@@ -822,21 +835,21 @@ deleteProfileBtn.addEventListener("click", async function() {
 // Sign out
 signOutBtn.addEventListener("click", async function() {
 
-    const confirmed = confirm("Are you sure you want to sign out?");
+    const confirmed = confirm(translations[currentLanguage].signOutConfirm);
 
     if (!confirmed) return;
 
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-        alert(error.message);
-        return;
-    }
+    alert(translations[currentLanguage].signOutError);
+    return;
+}
 
     activeUser = null;
     activeProfile = null;
 
-    alert("You have signed out!");
+   alert(translations[currentLanguage].signOutSuccess);
 
     myProfileSection.hidden = true;
     accountSection.hidden = true;
@@ -849,17 +862,17 @@ signOutBtn.addEventListener("click", async function() {
 // Customer sign out
 customerSignOutBtn.addEventListener("click", async function() {
 
-    const confirmed = confirm("Are you sure you want to sign out?");
+   const confirmed = confirm(translations[currentLanguage].signOutConfirm);
 
     if (!confirmed) return;
 
 
     const { error } = await supabase.auth.signOut();
 
-    if (error) {
-        alert(error.message);
-        return;
-    }
+   if (error) {
+    alert(translations[currentLanguage].signOutError);
+    return;
+}
 
     activeUser = null;
     activeProfile = null;

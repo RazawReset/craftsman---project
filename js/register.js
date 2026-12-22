@@ -26,7 +26,7 @@ registerForm.addEventListener("submit", async function(event) {
 const { data: { user }, error } = await supabase.auth.getUser();
 
 if (error || !user) {
-    alert("Please sign in before registering a profile.");
+    alert(translations[currentLanguage].pleaseSignIn);
     return;
 }
 
@@ -73,13 +73,13 @@ const profileData = {
 
 // Check that at least one city was selected
 if (profileData.cities.length === 0) {
-    alert("Please choose at least one city.");
+    alert(translations[currentLanguage].cityRequired);
     return;
 }
 
 // Check that at least one profession was selected
 if (profileData.jobs.length === 0) {
-    alert("Please choose at least one profession.");
+    alert(translations[currentLanguage].jobRequired);
     return;
 }
 
@@ -129,12 +129,12 @@ try {
         ];
 
         if (!allowedTypes.includes(file.type)) {
-            alert("Please choose a JPG, PNG, or WEBP image.");
+           alert(translations[currentLanguage].invalidPhotoType);
             return;
         }
 
         if (file.size > 300 * 1024) {
-            alert("Your photo must be smaller than 300 KB.");
+           alert(translations[currentLanguage].photoTooLarge);
             return;
         }
 
@@ -172,7 +172,7 @@ try {
 
 } catch (error) {
     console.error("Registration error:", error);
-    alert("Registration failed: " + error.message);
+    alert(translations[currentLanguage].saveError);
 
 } finally {
     registerButton.disabled = false;

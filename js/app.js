@@ -139,7 +139,7 @@ function populateJobCheckboxes(items, lang = currentLanguage) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
 
-    summary.textContent = group.id;
+    summary.textContent = group[lang] ?? group.ku;
     details.appendChild(summary);
 
     const groupJobs = items.filter(item =>
