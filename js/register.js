@@ -11,6 +11,8 @@ window.addEventListener("languageChanged", function(event) {
 const registerForm = document.getElementById("register-form");
 const registerButton = document.getElementById("register-submit-btn");
 
+const registerPhotoInput = document.getElementById("reg-photo-input");
+
 const searchSection = document.getElementById("search-section");
 const registerSection = document.getElementById("register-section");
 
@@ -116,12 +118,61 @@ registerButton.textContent = translations[currentLanguage].saving;
 let savedProfile = null;
 
 try {
+    // Get the selected photo (if the user chose one)
+    const file = registerPhotoInput.files[0];
+
+    if (file) {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please choose a JPG, PNG, or WEBP image.");
+            return;
+        }
+
+        if (file.size > 300 * 1024) {
+            alert("Your photo must be smaller than 300 KB.");
+            return;
+        }
+
+        const extension = {
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp"
+        }[file.type];
+
+        const filePath = `${user.id}/profile.${extension}`;
+
+        // Upload photo
+        const { error: uploadError } = await supabase.storage
+            .from("profile-photos")
+            .upload(filePath, file, {
+                upsert: true,
+                contentType: file.type
+            });
+
+        if (uploadError) {
+            throw uploadError;
+        }
+
+        // Get public photo URL
+        const { data: urlData } = supabase.storage
+            .from("profile-photos")
+            .getPublicUrl(filePath);
+
+        // Add photo URL to profile information
+        profileData.photo_url = urlData.publicUrl;
+    }
+
+    // Save profile with its photo URL
     savedProfile = await saveProfile(profileData);
 
 } catch (error) {
     console.error("Registration error:", error);
-
-   
+    alert("Registration failed: " + error.message);
 
 } finally {
     registerButton.disabled = false;

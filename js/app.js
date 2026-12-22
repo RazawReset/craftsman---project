@@ -1,4 +1,4 @@
-import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS } from "./data.js";
+import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS, JOB_GROUPS } from "./data.js";
 import { fetchProfiles } from "./supabase.js";
 
 import { translations } from "./translations.js";
@@ -103,6 +103,8 @@ const jobsContainer = document.querySelector("#reg-jobs-container");
 const DEFAULT_OPTION = { value: "", label: "هەڵبژێرە" };
 
 
+
+
 function populateSelect(selectEl, items, lang = currentLanguage) {
     selectEl.replaceChildren();
 
@@ -122,46 +124,83 @@ function populateSelect(selectEl, items, lang = currentLanguage) {
 
 // Create profession checkboxes
 function populateJobCheckboxes(items, lang = currentLanguage) {
-    jobsContainer.replaceChildren();
+  const selectedJobs = new Set(
+    Array.from(
+      jobsContainer.querySelectorAll('input[name="reg-jobs"]:checked')
+    ).map(checkbox => checkbox.value)
+  );
 
-    for (const item of items) {
-        const label = document.createElement("label");
+  jobsContainer.replaceChildren();
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.name = "reg-jobs";
-        checkbox.value = item.id;
+  const role = roleSelect.value;
+  const groups = JOB_GROUPS[role] || [];
 
-        const text = document.createTextNode(
-            item[lang] ?? item.ku
-        );
+  groups.forEach(group => {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
 
-        label.append(checkbox, text);
-        jobsContainer.append(label);
-    }
+    summary.textContent = group.id;
+    details.appendChild(summary);
+
+    const groupJobs = items.filter(item =>
+      group.jobs.includes(item.id)
+    );
+
+    groupJobs.forEach(item => {
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+
+      checkbox.type = "checkbox";
+      checkbox.name = "reg-jobs";
+      checkbox.value = item.id;
+      checkbox.checked = selectedJobs.has(item.id);
+
+      label.append(
+        checkbox,
+        document.createTextNode(item[lang] ?? item.ku)
+      );
+
+      details.appendChild(label);
+    });
+
+    jobsContainer.appendChild(details);
+  });
 }
+
 
 // Create city checkboxes
 function populateCityCheckboxes(items, lang = currentLanguage) {
-    citiesContainer.replaceChildren();
+  const selectedCities = new Set(
+    Array.from(
+      citiesContainer.querySelectorAll('input[name="reg-cities"]:checked')
+    ).map(checkbox => checkbox.value)
+  );
 
-    for (const item of items) {
-        const label = document.createElement("label");
+  citiesContainer.replaceChildren();
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.name = "reg-cities";
-        checkbox.value = item.id;
+  items.forEach(item => {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
 
-        const text = document.createTextNode(
-            item[lang] ?? item.ku
-        );
+    summary.textContent = item[lang] ?? item.ku;
 
-        label.append(checkbox, text);
-        citiesContainer.append(label);
-    }
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+
+    checkbox.type = "checkbox";
+    checkbox.name = "reg-cities";
+    checkbox.value = item.id;
+    checkbox.checked = selectedCities.has(item.id);
+
+    label.append(
+      checkbox,
+      document.createTextNode(item[lang] ?? item.ku)
+    );
+
+    details.append(summary, label);
+    citiesContainer.appendChild(details);
+  });
 }
-
 
 
 

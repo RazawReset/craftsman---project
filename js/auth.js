@@ -1,5 +1,5 @@
 import { supabase } from "./supabase.js";
-import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS } from "./data.js";
+import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS, JOB_GROUPS } from "./data.js";
 import { translations } from "./translations.js";
 
 let currentLanguage = "ku";
@@ -42,23 +42,40 @@ window.addEventListener("languageChanged", function(event) {
 function populateEditCheckboxes(container, items, selectedJobs = []) {
     container.replaceChildren();
 
-    for (const item of items) {
-        const label = document.createElement("label");
+    const groups = JOB_GROUPS[activeProfile.role] || [];
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.name = "edit-jobs";
-        checkbox.value = item.id;
+    groups.forEach(group => {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
 
-        checkbox.checked = selectedJobs.includes(item.id);
+        summary.textContent = group.id;
+        details.appendChild(summary);
 
-        const text = document.createTextNode(
-            item[currentLanguage] ?? item.ku
+        const groupJobs = items.filter(item =>
+            group.jobs.includes(item.id)
         );
 
-        label.append(checkbox, text);
-        container.append(label);
-    }
+        groupJobs.forEach(item => {
+            const label = document.createElement("label");
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.name = "edit-jobs";
+            checkbox.value = item.id;
+            checkbox.checked = selectedJobs.includes(item.id);
+
+            label.append(
+                checkbox,
+                document.createTextNode(
+                    item[currentLanguage] ?? item.ku
+                )
+            );
+
+            details.appendChild(label);
+        });
+
+        container.appendChild(details);
+    });
 }
 
 
@@ -66,23 +83,107 @@ function populateEditCityCheckboxes(container, items, selectedCities = []) {
     container.replaceChildren();
 
     for (const item of items) {
-        const label = document.createElement("label");
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
 
+        summary.textContent = item[currentLanguage] ?? item.ku;
+
+        const label = document.createElement("label");
         const checkbox = document.createElement("input");
+
         checkbox.type = "checkbox";
         checkbox.name = "edit-cities";
         checkbox.value = item.id;
-
-        // Check cities the user already selected
         checkbox.checked = selectedCities.includes(item.id);
 
-        const text = document.createTextNode(
-            item[currentLanguage] ?? item.ku
+        label.append(
+            checkbox,
+            document.createTextNode(item[currentLanguage] ?? item.ku)
         );
 
-        label.append(checkbox, text);
-        container.append(label);
+        details.append(summary, label);
+        container.append(details);
     }
+}
+
+
+function getProfileNames(ids, items) {
+    return (ids || [])
+        .map(id => {
+            const item = items.find(item => item.id === id);
+            return item ? (item[currentLanguage] ?? item.ku) : id;
+        })
+        .join(", ");
+}
+
+
+function renderMyProfileDetails() {
+
+    const profileCities = activeProfile.cities?.length
+        ? activeProfile.cities
+        : [activeProfile.city];
+
+    const profileJobs = activeProfile.jobs?.length
+        ? activeProfile.jobs
+        : [activeProfile.job];
+
+    const availableJobs = activeProfile.role === "craftsman"
+        ? CRAFTSMEN_JOBS
+        : WORKERS_JOBS;
+
+    myProfileDetails.innerHTML = `
+        <p>Name: ${activeProfile.name}</p>
+        <p>Role: ${activeProfile.role}</p>
+        <p>City: ${getProfileNames(profileCities, CITIES)}</p>
+        <p>Job: ${getProfileNames(profileJobs, availableJobs)}</p>
+        <p>Phone: ${activeProfile.phone}</p>
+        <p>Description: ${activeProfile.description}</p>
+
+       ${activeProfile.is_available ? "Available for work" : "Not available for work"}
+
+        <button id="toggle-availability-btn" type="button">
+            ${activeProfile.is_available ? "Set Not Available" : "Set Available"}
+        </button>
+    `;
+
+    const availabilityBtn = document.getElementById("toggle-availability-btn");
+
+    availabilityBtn.addEventListener("click", async function() {
+
+        availabilityBtn.disabled = true;
+
+        const newAvailability = !activeProfile.is_available;
+
+
+        console.log("OLD VALUE:", activeProfile.is_available);
+console.log("NEW VALUE:", newAvailability);
+
+
+
+
+        const { data: updatedProfile, error } = await supabase
+            .from("profiles")
+            .update({ is_available: newAvailability })
+            .eq("id", activeProfile.id)
+            .eq("user_id", activeUser.id)
+            .select()
+            .single();
+
+        if (error) {
+            console.error("Availability update failed:", error);
+            alert("Could not update availability.");
+            availabilityBtn.disabled = false;
+            return;
+        }
+
+        activeProfile = updatedProfile;
+
+        console.log("VALUE SAVED IN DATABASE:", updatedProfile.is_available);
+
+        
+
+        renderMyProfileDetails();
+    });
 }
 
 
@@ -216,8 +317,7 @@ profilePhotoInput.addEventListener("change", async function() {
         return;
     }
 
-    // Update the current profile
-    activeProfile = savedProfile;
+   
 
     // Display the new photo
     myProfilePhoto.src = photoUrl;
@@ -406,51 +506,12 @@ if (activeProfile.photo_url) {
 
 
        
-myProfileDetails.innerHTML = `
-    <p>Name: ${activeProfile.name}</p>
-    <p>Role: ${activeProfile.role}</p>
-    <p>City: ${activeProfile.city}</p>
-    <p>Job: ${activeProfile.job}</p>
-    <p>Phone: ${activeProfile.phone}</p>
-    <p>Description: ${activeProfile.description}</p>
 
-    <hr>
 
-    <h3>Availability</h3>
-
-    <button id="availability-btn" type="button">
-        ${activeProfile.is_available ? "Available for work" : "Not available"}
-    </button>
-`;
+renderMyProfileDetails();
 
 
 
-const availabilityBtn = document.getElementById("availability-btn");
-
-availabilityBtn.addEventListener("click", async function() {
-
-    const newAvailability = !activeProfile.is_available;
-
-    const { data, error } = await supabase
-        .from("profiles")
-        .update({ is_available: newAvailability })
-        .eq("id", activeProfile.id)
-        .eq("user_id", activeUser.id)
-        .select()
-        .single();
-
-    if (error) {
-        alert(error.message);
-        return;
-    }
-
-    activeProfile = data;
-
-    availabilityBtn.textContent = activeProfile.is_available
-        ? "Available for work"
-        : "Not available";
-
-});
 
 
   } else {
@@ -570,7 +631,9 @@ editProfileBtn.addEventListener("click", function() {
     }
 
     // Get the saved professions
-    const selectedJobs = activeProfile.jobs || [activeProfile.job];
+    const selectedJobs = activeProfile.jobs?.length
+    ? activeProfile.jobs
+    : [activeProfile.job];
 
     // Display professions and check the saved ones
     populateEditCheckboxes(
@@ -668,51 +731,11 @@ const updatedProfile = {
         return;
     }
 
-    activeProfile = savedProfile;
+    
+// Update the active profile with the newly saved data
+activeProfile = savedProfile;
+renderMyProfileDetails();
 
-   myProfileDetails.innerHTML = `
-    <p>Name: ${activeProfile.name}</p>
-    <p>Role: ${activeProfile.role}</p>
-    <p>City: ${activeProfile.city}</p>
-    <p>Job: ${activeProfile.job}</p>
-    <p>Phone: ${activeProfile.phone}</p>
-    <p>Description: ${activeProfile.description}</p>
-
-    <hr>
-
-    <h3>Availability</h3>
-
-    <button id="availability-btn" type="button">
-        ${activeProfile.is_available ? "Available for work" : "Not available"}
-    </button>
-`;
-
-const availabilityBtn = document.getElementById("availability-btn");
-
-availabilityBtn.addEventListener("click", async function() {
-
-    const newAvailability = !activeProfile.is_available;
-
-    const { data, error } = await supabase
-        .from("profiles")
-        .update({ is_available: newAvailability })
-        .eq("id", activeProfile.id)
-        .eq("user_id", activeUser.id)
-        .select()
-        .single();
-
-    if (error) {
-        alert(error.message);
-        return;
-    }
-
-    activeProfile = data;
-
-    availabilityBtn.textContent = activeProfile.is_available
-        ? "Available for work"
-        : "Not available";
-
-});
 
 
 

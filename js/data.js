@@ -22,3 +22,18 @@ export const WORKERS_JOBS = [
   { id: "cleaner", ku: "پاککردنەوە", ar: "تنظيف", en: "Cleaner" },
   { id: "site_helper", ku: "یاریدەدەری بیناسازی", ar: "مساعد بناء", en: "Construction Helper" }
 ];
+
+
+export const JOB_GROUPS = {
+  craftsman: [
+    { id: "electricity", jobs: ["electrician"] },
+    { id: "plumbing", jobs: ["plumber"] },
+    { id: "construction", jobs: ["carpenter", "tiler", "painter"] }
+  ],
+
+  worker: [
+    { id: "general", jobs: ["general_laborer", "site_helper"] },
+    { id: "loading", jobs: ["mover_loader"] },
+    { id: "cleaning", jobs: ["cleaner"] }
+  ]
+};

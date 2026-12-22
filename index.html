@@ -142,15 +142,7 @@
         width="150"
     >
 
-    <label for="profile-photo-input">
-        Choose Profile Photo
-    </label>
-
-    <input
-        id="profile-photo-input"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-    >
+    
 
     <div id="my-profile-details"></div>
 
@@ -182,6 +174,17 @@
 
         <label for="edit-description">Description</label>
         <textarea id="edit-description"></textarea>
+
+
+   
+
+<input
+    id="profile-photo-input"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+>
+
+
 
         <button type="submit">Save Changes</button>
         <button type="button" id="cancel-edit-btn">
@@ -215,13 +218,12 @@
         <input id="reg-name" type="text" placeholder="ناو"  data-i18n-placeholder="namePlaceholder" autocomplete="off" />
 
 
+<label data-i18n="city">شار</label>
+<div id="reg-cities-container"></div>
 
-        <label data-i18n="city">شار</label>
-         <div id="reg-cities-container"></div>
-
-        <label data-i18n="job">پیشە</label>
-
-        <div id="reg-jobs-container"></div>
+<label data-i18n="job">پیشە</label>
+<div id="reg-jobs-container"></div>
+       
 
 
 
@@ -234,10 +236,23 @@
       
 
         <label for="reg-description" data-i18n="description">وەسف لەسەر خۆت</label>
-        <textarea id="reg-description" rows="3" placeholder="کورتەیەک لەسەر کارەکەت..." data-i18n-placeholder="descriptionPlaceholder"></textarea>
+        <textarea id="reg-description" rows="3" placeholder="کورتەیەک لەسەر کارەکەت..." data-i18n-placeholder="descriptionPlaceholder">
+
+        </textarea>
         
 
-        
+        <label for="reg-photo-input">
+         
+        </label>
+
+    <input
+    id="reg-photo-input"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+      >
+
+
+
 
          <button type="submit" id="register-submit-btn" data-i18n="register">
             تۆمارکردن
