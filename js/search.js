@@ -4,7 +4,7 @@
 import { supabase, fetchProfiles, listenForNewProfiles } from "./supabase.js";
 import { CRAFTSMEN_JOBS, WORKERS_JOBS, CITIES } from "./data.js";
 import { translations } from "./translations.js";
-
+import { showNotification, showConfirm } from "./notifications.js";
 
 
 // ==================================
@@ -25,6 +25,7 @@ const roleFilter = document.getElementById("filter-role");
 const searchInput = document.getElementById("search-input");
 const suggestionsList = document.getElementById("suggestions-list");
 
+const governorateFilter = document.getElementById("filter-governorate");
 const cityFilter = document.getElementById("filter-city");
 const jobFilter = document.getElementById("filter-job");
 
@@ -339,7 +340,10 @@ for (let i = 1; i <= 5; i++) {
             .eq("reviewer_id", currentUser.id);
 
         if (error) {
-           alert(translations[currentLanguage].reviewError + ": " + error.message);
+             showNotification(
+            translations[currentLanguage].reviewError + ": " + error.message,
+            "error"
+        );
             return;
         }
 
@@ -354,8 +358,12 @@ for (let i = 1; i <= 5; i++) {
 
 
 
-    const confirmed = confirm(translations[currentLanguage].deleteReviewConfirm);
-    if (!confirmed) return;
+   const confirmed = await showConfirm(
+    () => translations[currentLanguage].deleteReviewConfirm
+);
+
+if (!confirmed) return;
+
 
     const { error } = await supabase
         .from("reviews")
@@ -364,7 +372,10 @@ for (let i = 1; i <= 5; i++) {
         .eq("reviewer_id", currentUser.id);
 
     if (error) {
-       alert(translations[currentLanguage].reviewError + ": " + error.message);
+       showNotification(
+    translations[currentLanguage].reviewError + ": " + error.message,
+    "error"
+);
         return;
     }
 
@@ -539,33 +550,89 @@ reviewComment.addEventListener("input", function() {
 // CITY DROPDOWN
 // ==================================
 
+
 function fillCityDropdown() {
 
-    const words = translations[currentLanguage];
+    governorateFilter.innerHTML = "";
+
+    const firstOption = document.createElement("option");
+    firstOption.value = "";
+    firstOption.textContent = translations[currentLanguage].chooseGovernorate;
+
+    governorateFilter.append(firstOption);
+
+    for (const governorate of CITIES) {
+
+        const option = document.createElement("option");
+
+        option.value = governorate.id;
+        option.textContent = governorate[currentLanguage] ?? governorate.ku;
+
+        governorateFilter.append(option);
+    }
+
+    cityFilter.innerHTML = "";
+
+    const placeOption = document.createElement("option");
+    placeOption.value = "";
+    placeOption.textContent = translations[currentLanguage].choosePlace;
+
+    cityFilter.append(placeOption);
+
+    cityFilter.hidden = true;
+}
+
+
+
+
+
+function fillPlaceDropdown(governorateId) {
 
     cityFilter.innerHTML = "";
 
     const firstOption = document.createElement("option");
     firstOption.value = "";
-    firstOption.textContent = words.allCities;
+    firstOption.textContent = translations[currentLanguage].choosePlace;
 
     cityFilter.append(firstOption);
 
-    for (const city of CITIES) {
+    const selectedGovernorate = CITIES.find(function(governorate) {
+        return governorate.id === governorateId;
+    });
+
+    if (!selectedGovernorate) {
+        cityFilter.hidden = true;
+        return;
+    }
+
+    for (const place of selectedGovernorate.places) {
 
         const option = document.createElement("option");
 
-        option.value = city.id;
-        option.textContent = city[currentLanguage];
+        option.value = place.id;
+        option.textContent = place[currentLanguage] ?? place.ku;
 
         cityFilter.append(option);
     }
+
+    cityFilter.hidden = false;
 }
+
+
+governorateFilter.addEventListener("change", function() {
+
+    fillPlaceDropdown(governorateFilter.value);
+
+    cityFilter.value = "";
+
+    loadProfiles();
+});
 
 // Fill the city dropdown when the page opens
 fillCityDropdown();
 
-
+console.log("Governorates:", governorateFilter.options.length);
+console.log("Governorate dropdown:", governorateFilter);
 
 
 // ==================================
@@ -697,10 +764,11 @@ const reviewSummaries = cachedReviewSummaries;
     // FILTER PROFILES
     // ==================================
 
-    const selectedRole = roleFilter.value;
-    const selectedCity = cityFilter.value;
-    const selectedJob = jobFilter.value;
-    const searchText = searchInput.value.trim().toLowerCase();
+const selectedRole = roleFilter.value;
+const selectedGovernorate = governorateFilter.value;
+const selectedCity = cityFilter.value;
+const selectedJob = jobFilter.value;
+const searchText = searchInput.value.trim().toLowerCase();
 
     const filteredProfiles = profiles.filter(function(profile) {
 
@@ -714,9 +782,33 @@ const reviewSummaries = cachedReviewSummaries;
                     ? profile.cities
                     : [profile.city];
 
-                // Check whether the selected city matches ANY of them
-                const matchesCity =
-                    selectedCity === "" || profileCities.includes(selectedCity);
+                
+                    
+                    // Check whether the selected governorate matches
+const selectedGovernorateData = CITIES.find(function(governorate) {
+    return governorate.id === selectedGovernorate;
+});
+
+const governoratePlaces = selectedGovernorateData
+    ? selectedGovernorateData.places.map(function(place) {
+        return place.id;
+    })
+    : [];
+
+const matchesGovernorate =
+    selectedGovernorate === "" ||
+    profileCities.some(function(cityId) {
+        return governoratePlaces.includes(cityId);
+    });
+
+// Check whether the selected place matches
+const matchesCity =
+    selectedCity === "" ||
+    profileCities.includes(selectedCity);
+
+
+
+
 
        // Get all professions belonging to this profile
             const profileJobs = Array.isArray(profile.jobs) && profile.jobs.length > 0
@@ -732,12 +824,24 @@ const reviewSummaries = cachedReviewSummaries;
       // Get all language versions of ALL selected cities
                 const cityNames = profileCities.flatMap(function(cityId) {
 
-                    const city = CITIES.find(item => item.id === cityId);
+    for (const governorate of CITIES) {
 
-                    return city
-                        ? [city.ku, city.ar, city.en].map(name => name.toLowerCase())
-                        : [];
-                });
+        const place = governorate.places.find(item => item.id === cityId);
+
+        if (place) {
+            return [
+                place.ku,
+                place.ar,
+                place.en,
+                governorate.ku,
+                governorate.ar,
+                governorate.en
+            ].map(name => name.toLowerCase());
+        }
+    }
+
+    return [];
+});
 
                     // Get all language versions of the profession
                     const allJobs = [...CRAFTSMEN_JOBS, ...WORKERS_JOBS];
@@ -758,7 +862,7 @@ const reviewSummaries = cachedReviewSummaries;
     profile.job.toLowerCase().includes(searchText);
 
         // All selected filters must match
-        return matchesRole && matchesCity && matchesJob && matchesSearch;
+        return matchesRole && matchesGovernorate && matchesCity && matchesJob && matchesSearch;
     });
 
 
@@ -924,7 +1028,7 @@ shareButton.addEventListener("click", async function() {
         });
     } else {
         await navigator.clipboard.writeText(profileText);
-        alert(translations[currentLanguage].profileCopied);
+        showNotification(translations[currentLanguage].profileCopied, "success");
     }
 
 });

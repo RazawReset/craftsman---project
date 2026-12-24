@@ -8,6 +8,10 @@ export const translations = {
         craftsman: "وەستا",
         worker: "کرێکار",
         allCities: "هەموو شارەکان",
+
+        chooseGovernorate: "پارێزگا هەڵبژێرە",
+        choosePlace: "شوێن هەڵبژێرە",
+
         allJobs: "هەموو پیشەکان",
         choose: "هەڵبژێرە",
         welcomeRegister: "بەخێربێیت بۆ بەشی تۆمارکردن!",
@@ -125,6 +129,8 @@ profileDeleteConfirm: "دڵنیایت دەتەوێت پرۆفایلەکەت بس
 profileDeleteSuccess: "پرۆفایلەکەت سڕایەوە",
 signOutConfirm: "دڵنیایت دەتەوێت بچیتە دەرەوە؟",
 
+confirm: "دڵنیابوون",
+
 
 
 //Account and authentication messages
@@ -157,6 +163,12 @@ profileRequiredForPhoto: "تکایە سەرەتا پرۆفایلێکی پیشە�
         craftsman: "حرفي",
         worker: "عامل",
         allCities:"كل المدن",
+
+        chooseGovernorate: "اختر المحافظة",
+        choosePlace: "اختر المنطقة",
+        
+        allJobs:"كل المهن",
+
         allJobs:"كل المهن",
         choose:"	اختر",
         welcomeRegister: "مرحباً بك في قسم التسجيل!",
@@ -274,6 +286,8 @@ profileDeleteConfirm: "هل أنت متأكد أنك تريد حذف ملفك ا
 profileDeleteSuccess: "تم حذف ملفك الشخصي",
 signOutConfirm: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
 
+confirm: "تأكيد",
+
 
 
 //Account and authentication messages
@@ -307,6 +321,12 @@ profileRequiredForPhoto: "يرجى إنشاء ملفك المهني أولاً."
         craftsman: "Craftsman",
         worker: "Worker",
         allCities:"All cities",
+
+
+        chooseGovernorate: "Choose a governorate",
+        choosePlace: "Choose a place",
+
+
         allJobs: "All professions",
         choose:"Choose",
         welcomeRegister: "Welcome to the registration section!",
@@ -418,6 +438,8 @@ profileUpdateError: "Failed to update your profile",
 profileDeleteConfirm: "Are you sure you want to delete your profile?",
 profileDeleteSuccess: "Your profile has been deleted",
 signOutConfirm: "Are you sure you want to sign out?",
+
+confirm: "Confirm",
 
 
 //Account and authentication messages

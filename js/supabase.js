@@ -1,3 +1,4 @@
+import { showNotification } from "./notifications.js";
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
 const SUPABASE_URL = "https://dvfsaroyphvofyfyoodk.supabase.co";
@@ -18,7 +19,7 @@ export async function saveProfile(profileData) {
 
   if (error) {
     console.error("Error saving profile:", error);
-    alert(error.message);
+    showNotification(error.message, "error");
     return null;
 }
 

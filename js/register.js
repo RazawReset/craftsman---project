@@ -1,5 +1,6 @@
 import { supabase, saveProfile, phoneExists } from "./supabase.js";
 import { translations } from "./translations.js";
+import { showNotification } from "./notifications.js";
 
 let currentLanguage = "ku";
 
@@ -26,7 +27,7 @@ registerForm.addEventListener("submit", async function(event) {
 const { data: { user }, error } = await supabase.auth.getUser();
 
 if (error || !user) {
-    alert(translations[currentLanguage].pleaseSignIn);
+    showNotification(translations[currentLanguage].pleaseSignIn, "error");
     return;
 }
 
@@ -73,13 +74,13 @@ const profileData = {
 
 // Check that at least one city was selected
 if (profileData.cities.length === 0) {
-    alert(translations[currentLanguage].cityRequired);
+    showNotification(translations[currentLanguage].cityRequired, "error");
     return;
 }
 
 // Check that at least one profession was selected
 if (profileData.jobs.length === 0) {
-    alert(translations[currentLanguage].jobRequired);
+    showNotification(translations[currentLanguage].jobRequired, "error");
     return;
 }
 
@@ -88,13 +89,13 @@ if (profileData.jobs.length === 0) {
 
 // Check if the name is empty
 if (profileData.name === "") {
-    alert(translations[currentLanguage].nameRequired);
+    showNotification(translations[currentLanguage].nameRequired, "error");
     return;
 }
 
 // Check if the phone number is empty
 if (profileData.phone === "") {
-    alert(translations[currentLanguage].phoneRequired);
+    showNotification(translations[currentLanguage].phoneRequired, "error");
     return;
 }
 
@@ -102,12 +103,12 @@ if (profileData.phone === "") {
 const exists = await phoneExists(profileData.phone);
 
 if (exists === null) {
-    alert(translations[currentLanguage].saveError);
+    showNotification(translations[currentLanguage].saveError, "error");
     return;
 }
 
 if (exists === true) {
-    alert(translations[currentLanguage].phoneExists);
+    showNotification(translations[currentLanguage].phoneExists, "error");
     return;
 }
                 // 4. Send the information to Supabase
@@ -129,12 +130,12 @@ try {
         ];
 
         if (!allowedTypes.includes(file.type)) {
-           alert(translations[currentLanguage].invalidPhotoType);
+           showNotification(translations[currentLanguage].invalidPhotoType, "error");
             return;
         }
 
         if (file.size > 300 * 1024) {
-           alert(translations[currentLanguage].photoTooLarge);
+           showNotification(translations[currentLanguage].photoTooLarge, "error");
             return;
         }
 
@@ -172,7 +173,7 @@ try {
 
 } catch (error) {
     console.error("Registration error:", error);
-    alert(translations[currentLanguage].saveError);
+    showNotification(translations[currentLanguage].saveError, "error");
 
 } finally {
     registerButton.disabled = false;
@@ -182,11 +183,11 @@ try {
 
     // 5. Check whether saving worked
     if (savedProfile === null) {
-        alert(translations[currentLanguage].saveError);
-        return;
-    }
+    showNotification(translations[currentLanguage].saveError, "error");
+    return;
+}
 
-    alert(translations[currentLanguage].success);
+    showNotification(translations[currentLanguage].success, "success");
     registerForm.reset();
     // Go to the search section
 searchSection.hidden = false;

@@ -8,6 +8,7 @@
 </head>
 <body>
   
+<div id="notifications-container"></div>
 
 <header>
     <button id="show-search-btn" type="button" data-i18n="search">
@@ -53,9 +54,18 @@
               <input id="search-input" type="search" placeholder="ناو، پیشە، یان شار..."   data-i18n-placeholder="searchPlaceholder"/>
 
               <div id="suggestions-list"></div>
-              <select id="filter-city">
-               <option value="" data-i18n="allCities">هەموو شارەکان</option>
+
+
+
+              <select id="filter-governorate">
+               <option value="">Choose a governorate</option>
               </select>
+
+        <select id="filter-city" hidden>
+           <option value="">Choose a place</option>
+        </select>
+
+
 
               <select id="filter-job">
                <option value="" data-i18n="allJobs">هەموو پیشەکان</option>

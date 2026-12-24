@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
 import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS, JOB_GROUPS } from "./data.js";
 import { translations } from "./translations.js";
+import { showConfirm, showNotification } from "./notifications.js";
 
 let currentLanguage = "ku";
 
@@ -199,7 +200,7 @@ console.log("NEW VALUE:", newAvailability);
 
         if (error) {
             console.error("Availability update failed:", error);
-            alert(translations[currentLanguage].profileUpdateError);
+            showNotification(translations[currentLanguage].profileUpdateError, "error");
             availabilityBtn.disabled = false;
             return;
         }
@@ -283,7 +284,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
     // Make sure the user has a profile
     if (!activeUser || !activeProfile) {
-        alert(translations[currentLanguage].profileRequiredForPhoto);
+        showNotification(translations[currentLanguage].profileRequiredForPhoto, "error");
         return;
     }
 
@@ -296,14 +297,14 @@ profilePhotoInput.addEventListener("change", async function() {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
-       alert(translations[currentLanguage].invalidPhotoType);
+       showNotification(translations[currentLanguage].invalidPhotoType, "error");
         profilePhotoInput.value = "";
         return;
     }
 
     // Check the file size (300 KB maximum)
     if (file.size > 300 * 1024) {
-        alert(translations[currentLanguage].photoTooLarge);
+        showNotification(translations[currentLanguage].photoTooLarge, "error");
         profilePhotoInput.value = "";
         return;
     }
@@ -321,7 +322,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
     if (uploadError) {
         console.error(uploadError);
-        alert(translations[currentLanguage].photoUploadError);
+        showNotification(translations[currentLanguage].photoUploadError, "error");
         return;
     }
 
@@ -343,7 +344,7 @@ profilePhotoInput.addEventListener("change", async function() {
 
     if (updateError) {
         console.error(updateError);
-       alert(translations[currentLanguage].profileUpdateError);
+       
         return;
     }
 
@@ -353,7 +354,7 @@ profilePhotoInput.addEventListener("change", async function() {
     myProfilePhoto.src = photoUrl;
     myProfilePhoto.hidden = false;
 
-    alert(translations[currentLanguage].photoUploaded);
+    showNotification(translations[currentLanguage].photoUploaded, "success");
 
 });
 
@@ -398,7 +399,7 @@ forgotPasswordBtn.addEventListener("click", async function() {
     const email = document.getElementById("login-email").value.trim();
 
     if (!email) {
-        alert(translations[currentLanguage].forgotPasswordEmailRequired);
+        showNotification(translations[currentLanguage].forgotPasswordEmailRequired, "error");
         return;
     }
 
@@ -407,11 +408,11 @@ forgotPasswordBtn.addEventListener("click", async function() {
 });
 
     if (error) {
-        alert(translations[currentLanguage].passwordResetError);
+        showNotification(translations[currentLanguage].passwordResetError, "error");
         return;
     }
 
-    alert(translations[currentLanguage].passwordResetEmailSent);
+    showNotification(translations[currentLanguage].passwordResetEmailSent, "success");
 });
 
 resetPasswordForm.addEventListener("submit", async function(event) {
@@ -424,11 +425,11 @@ resetPasswordForm.addEventListener("submit", async function(event) {
     });
 
     if (error) {
-       alert(translations[currentLanguage].passwordUpdateError);
+       showNotification(translations[currentLanguage].passwordUpdateError, "error");
         return;
     }
 
-    alert(translations[currentLanguage].passwordUpdateSuccess);
+    showNotification(translations[currentLanguage].passwordUpdateSuccess, "success");
 
     resetPasswordForm.reset();
     resetPasswordSection.hidden = true;
@@ -485,11 +486,11 @@ signupForm.addEventListener("submit", async function(event) {
 
 
     if (error) {
-        alert(translations[currentLanguage].signupError);
+        showNotification(translations[currentLanguage].signupError, "error");
         return;
     }
 
-alert(translations[currentLanguage].accountCreated);
+showNotification(translations[currentLanguage].accountCreated, "success");
 
     signupForm.reset();
 });
@@ -506,7 +507,7 @@ async function openUserPage(user) {
 
     if (error) {
         console.error("Error finding profile:", error);
-        alert(translations[currentLanguage].profileLoadError);
+        showNotification(translations[currentLanguage].profileLoadError, "error");
         return;
     }
 
@@ -580,12 +581,12 @@ loginForm.addEventListener("submit", async function(event) {
     });
 
     if (error) {
-       alert(translations[currentLanguage].loginError);
+       showNotification(translations[currentLanguage].loginError, "error");
         return;
     }
 
    
-    alert(translations[currentLanguage].loginSuccess);
+    showNotification(translations[currentLanguage].loginSuccess, "success");
 
 // Remember the signed-in customer
 activeUser = data.user;
@@ -726,7 +727,7 @@ const selectedJobs = Array.from(
 
 // Make sure at least one profession is selected
 if (selectedJobs.length === 0) {
-    alert(translations[currentLanguage].jobRequired);return;
+    showNotification(translations[currentLanguage].jobRequired, "error");return;
 }
 
 
@@ -740,7 +741,7 @@ const selectedCities = Array.from(
 
 // Make sure at least one city is selected
 if (selectedCities.length === 0) {
-alert(translations[currentLanguage].cityRequired);
+showNotification(translations[currentLanguage].cityRequired, "error");
     return;
 }
 
@@ -779,7 +780,7 @@ const updatedProfile = {
 
     if (error) {
         console.error("Error updating profile:", error);
-        alert(translations[currentLanguage].profileUpdateError);
+        showNotification(translations[currentLanguage].profileUpdateError, "error");
         return;
     }
 
@@ -796,7 +797,7 @@ renderMyProfileDetails();
     myProfileDetails.hidden = false;
     editProfileBtn.hidden = false;
 
-    alert(translations[currentLanguage].profileUpdateSuccess);
+    showNotification(translations[currentLanguage].profileUpdateSuccess, "success");
 });
 
 
@@ -805,11 +806,12 @@ deleteProfileBtn.addEventListener("click", async function() {
 
     if (!activeProfile || !activeUser) return;
 
-   const confirmed = confirm(
-    translations[currentLanguage].profileDeleteConfirm
+  const confirmed = await showConfirm(
+    () => translations[currentLanguage].profileDeleteConfirm
 );
 
-    if (!confirmed) return;
+if (!confirmed) return;
+
 
     const { error } = await supabase
         .from("profiles")
@@ -819,11 +821,12 @@ deleteProfileBtn.addEventListener("click", async function() {
 
    if (error) {
     console.error("Error deleting profile:", error);
-    alert(translations[currentLanguage].profileUpdateError);
+
+    showNotification(translations[currentLanguage].profileUpdateError, "error");
     return;
 }
 
-    alert(translations[currentLanguage].profileDeleteSuccess);
+    showNotification(translations[currentLanguage].profileDeleteSuccess, "success");
 
     activeProfile = null;
 
@@ -835,21 +838,23 @@ deleteProfileBtn.addEventListener("click", async function() {
 // Sign out
 signOutBtn.addEventListener("click", async function() {
 
-    const confirmed = confirm(translations[currentLanguage].signOutConfirm);
+    const confirmed = await showConfirm(
+    () => translations[currentLanguage].signOutConfirm
+);
 
     if (!confirmed) return;
 
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-    alert(translations[currentLanguage].signOutError);
+    showNotification(translations[currentLanguage].signOutError, "error");
     return;
 }
 
     activeUser = null;
     activeProfile = null;
 
-   alert(translations[currentLanguage].signOutSuccess);
+   showNotification(translations[currentLanguage].signOutSuccess, "success");
 
     myProfileSection.hidden = true;
     accountSection.hidden = true;
@@ -862,7 +867,9 @@ signOutBtn.addEventListener("click", async function() {
 // Customer sign out
 customerSignOutBtn.addEventListener("click", async function() {
 
-   const confirmed = confirm(translations[currentLanguage].signOutConfirm);
+   const confirmed = await showConfirm(
+    () => translations[currentLanguage].signOutConfirm
+);
 
     if (!confirmed) return;
 
@@ -870,7 +877,7 @@ customerSignOutBtn.addEventListener("click", async function() {
     const { error } = await supabase.auth.signOut();
 
    if (error) {
-    alert(translations[currentLanguage].signOutError);
+    showNotification(translations[currentLanguage].signOutError, "error");
     return;
 }
 
