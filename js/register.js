@@ -1,5 +1,6 @@
 import { supabase, saveProfile, phoneExists } from "./supabase.js";
 import { translations } from "./translations.js";
+import { CITIES, CRAFTSMEN_JOBS, WORKERS_JOBS } from "./data.js";
 import { showNotification } from "./notifications.js";
 
 let currentLanguage = "ku";
@@ -31,6 +32,12 @@ if (error || !user) {
     return;
 }
 
+const selectedRole = document.getElementById("reg-role").value;
+
+if (!["craftsman", "worker"].includes(selectedRole)) {
+    showNotification(translations[currentLanguage].roleRequired, "error");
+    return;
+}
 
    
 // Collect all selected professions
@@ -40,6 +47,25 @@ const selectedJobs = Array.from(
     return checkbox.value;
 });
 
+
+const validJobs = selectedRole === "craftsman"
+    ? CRAFTSMEN_JOBS
+    : WORKERS_JOBS;
+
+const validJobIds = validJobs.map(function(job) {
+    return job.id;
+});
+
+if (!selectedJobs.every(function(jobId) {
+    return validJobIds.includes(jobId);
+})) {
+    showNotification(translations[currentLanguage].jobRequired, "error");
+    return;
+}
+
+
+
+
 // Collect all selected cities
 const selectedCities = Array.from(
     document.querySelectorAll('input[name="reg-cities"]:checked')
@@ -47,10 +73,30 @@ const selectedCities = Array.from(
     return checkbox.value;
 });
 
+
+
+const validCityIds = CITIES.flatMap(function(governorate) {
+    return governorate.places.map(function(place) {
+        return place.id;
+    });
+});
+
+if (!selectedCities.every(function(cityId) {
+    return validCityIds.includes(cityId);
+})) {
+    showNotification(translations[currentLanguage].cityRequired, "error");
+    return;
+}
+
+
+
+
+
+
 // Collect the registration information
 const profileData = {
     user_id: user.id,
-    role: document.getElementById("reg-role").value,
+    role: selectedRole,
     name: document.getElementById("reg-name").value.trim(),
 
     // Save all selected cities
@@ -98,6 +144,31 @@ if (profileData.phone === "") {
     showNotification(translations[currentLanguage].phoneRequired, "error");
     return;
 }
+
+
+// Accept Iraqi mobile and landline numbers
+const phoneDigits = profileData.phone.replace(/\D/g, "");
+
+let nationalNumber = phoneDigits;
+
+if (nationalNumber.startsWith("00964")) {
+    nationalNumber = nationalNumber.slice(5);
+} else if (nationalNumber.startsWith("964")) {
+    nationalNumber = nationalNumber.slice(3);
+} else if (nationalNumber.startsWith("0")) {
+    nationalNumber = nationalNumber.slice(1);
+}
+
+if (!/^\d{8,10}$/.test(nationalNumber)) {
+    showNotification(
+        translations[currentLanguage].invalidIraqiPhone,
+        "error"
+    );
+    return;
+}
+
+// Save the cleaned phone number
+profileData.phone = phoneDigits;
 
 // Check if the phone number already exists
 const exists = await phoneExists(profileData.phone);

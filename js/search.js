@@ -127,11 +127,23 @@ function openPublicProfile(profile) {
 
 // Profile photo
 if (profile.photo_url) {
-    const photo = document.createElement("img");
-    photo.src = profile.photo_url;
-    photo.alt = translations[currentLanguage].profilePhoto;
-    photo.width = 150;
-    publicProfileDetails.appendChild(photo);
+    try {
+        const photoUrl = new URL(profile.photo_url);
+
+        if (
+            photoUrl.protocol === "https:" &&
+            photoUrl.origin === "https://dvfsaroyphvofyfyoodk.supabase.co" &&
+            photoUrl.pathname.startsWith("/storage/v1/object/public/profile-photos/")
+        ) {
+            const photo = document.createElement("img");
+            photo.src = photoUrl.href;
+            photo.alt = translations[currentLanguage].profilePhoto;
+            photo.width = 150;
+            publicProfileDetails.appendChild(photo);
+        }
+    } catch (error) {
+        console.warn("Invalid profile photo URL.");
+    }
 }
 
 // Name
@@ -327,11 +339,30 @@ for (let i = 1; i <= 5; i++) {
 
     saveButton.addEventListener("click", async function() {
 
+        const editedComment = commentInput.value.trim();
+
+        if (editedComment.length > 1000) {
+    showNotification(
+        translations[currentLanguage].reviewCommentTooLong,
+        "error"
+    );
+    return;
+}
+
+
+if (editedComment === "") {
+    showNotification(
+        translations[currentLanguage].reviewCommentRequired,
+        "error"
+    );
+    return;
+}
+
         const { error } = await supabase
             .from("reviews")
             
             .update({
-    comment: commentInput.value.trim(),
+    comment: editedComment,
     rating: Number(ratingSelect.value)
 })
 
@@ -499,6 +530,13 @@ if (selectedRating === 0) {
 
 // Get the customer's comment
 const comment = reviewComment.value.trim();
+
+if (comment === "") {
+    reviewMessage.textContent =
+        translations[currentLanguage].reviewCommentRequired;
+    return;
+}
+
 
 // Save the review in Supabase
 const { error: reviewError } = await supabase
@@ -907,11 +945,23 @@ if (filteredProfiles.length === 0) {
 
 // Profile photo
 if (profile.photo_url) {
-    const photo = document.createElement("img");
-    photo.src = profile.photo_url;
-    photo.alt = translations[currentLanguage].profilePhoto;
-    photo.className = "profile-card-photo";
-    card.appendChild(photo);
+    try {
+        const photoUrl = new URL(profile.photo_url);
+
+        if (
+            photoUrl.protocol === "https:" &&
+            photoUrl.origin === "https://dvfsaroyphvofyfyoodk.supabase.co" &&
+            photoUrl.pathname.startsWith("/storage/v1/object/public/profile-photos/")
+        ) {
+            const photo = document.createElement("img");
+            photo.src = photoUrl.href;
+            photo.alt = translations[currentLanguage].profilePhoto;
+            photo.className = "profile-card-photo";
+            card.appendChild(photo);
+        }
+    } catch (error) {
+        console.warn("Invalid profile photo URL.");
+    }
 }
 
 // Professional name
@@ -974,7 +1024,8 @@ card.appendChild(phoneText);
 
 // Call link
 const callLink = document.createElement("a");
-callLink.href = `tel:${profile.phone || ""}`;
+const safePhone = (profile.phone || "").replace(/[^\d+]/g, "");
+callLink.href = `tel:${safePhone}`;
 callLink.textContent = `📞 ${translations[currentLanguage].call}`;
 card.appendChild(callLink);
 

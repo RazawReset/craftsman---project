@@ -113,7 +113,8 @@ reviewSubmitted: "پێداچوونەوەکەت بە سەرکەوتوویی نێ�
 reviewError: "هەڵەیەک لە ناردنی پێداچوونەوەدا ڕوویدا",
 editCommentPlaceholder: "لێدوانەکەت دەستکاری بکە...",
 
-
+reviewCommentRequired: "تکایە لێدوانەکەت بنووسە",
+reviewCommentTooLong: "لێدوانەکەت نابێت لە ١٠٠٠ پیت زیاتر بێت",
 //Form validation and photo messages
 
 cityRequired: "تکایە لانیکەم یەک شار هەڵبژێرە",
@@ -130,7 +131,7 @@ profileDeleteSuccess: "پرۆفایلەکەت سڕایەوە",
 signOutConfirm: "دڵنیایت دەتەوێت بچیتە دەرەوە؟",
 
 confirm: "دڵنیابوون",
-
+invalidIraqiPhone: "تکایە ژمارەیەکی مۆبایلی عێراقی دروست بنووسە (075، 077، 078، 079)",
 
 
 //Account and authentication messages
@@ -270,6 +271,8 @@ reviewSubmitted: "تم إرسال مراجعتك بنجاح",
 reviewError: "حدث خطأ أثناء إرسال المراجعة",
 editCommentPlaceholder: "عدّل تعليقك...",
 
+reviewCommentRequired: "يرجى كتابة تعليقك",
+reviewCommentTooLong: "يجب ألا يتجاوز تعليقك 1000 حرف",
 
 
 //Form validation and photo messages
@@ -287,6 +290,7 @@ profileDeleteSuccess: "تم حذف ملفك الشخصي",
 signOutConfirm: "هل أنت متأكد أنك تريد تسجيل الخروج؟",
 
 confirm: "تأكيد",
+invalidIraqiPhone: "يرجى إدخال رقم هاتف عراقي صحيح (075 أو 077 أو 078 أو 079)",
 
 
 
@@ -422,7 +426,8 @@ reviewSubmitted: "Your review was submitted successfully",
 reviewError: "An error occurred while submitting your review",
 editCommentPlaceholder: "Edit your comment...",
 
-
+reviewCommentRequired: "Please write your comment.",
+reviewCommentTooLong: "Your comment cannot exceed 1,000 characters.",
 //Form validation and photo messages
 
 
@@ -440,6 +445,7 @@ profileDeleteSuccess: "Your profile has been deleted",
 signOutConfirm: "Are you sure you want to sign out?",
 
 confirm: "Confirm",
+invalidIraqiPhone: "Please enter a valid Iraqi mobile number (075, 077, 078, or 079).",
 
 
 //Account and authentication messages

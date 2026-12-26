@@ -160,22 +160,61 @@ function renderMyProfileDetails() {
         ? CRAFTSMEN_JOBS
         : WORKERS_JOBS;
 
-   myProfileDetails.innerHTML = `
-        <p>${translations[currentLanguage].name}: ${activeProfile.name}</p>
-        <p>${translations[currentLanguage].role}: ${activeProfile.role === "craftsman" ? translations[currentLanguage].craftsman : translations[currentLanguage].worker}</p>
-        <p>${translations[currentLanguage].city}: ${getProfileNames(profileCities, CITIES)}</p>
-        <p>${translations[currentLanguage].job}: ${getProfileNames(profileJobs, availableJobs)}</p>
-        <p>${translations[currentLanguage].phone}: ${activeProfile.phone}</p>
-        <p>${translations[currentLanguage].description}: ${activeProfile.description}</p>
+    myProfileDetails.replaceChildren();
 
-       ${activeProfile.is_available ? translations[currentLanguage].available : translations[currentLanguage].unavailable}
+    function addProfileLine(label, value) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = `${label}: ${value ?? ""}`;
+        myProfileDetails.appendChild(paragraph);
+    }
 
-        <button id="toggle-availability-btn" type="button">
-           ${activeProfile.is_available ? translations[currentLanguage].setNotAvailable : translations[currentLanguage].setAvailable}
-        </button>
-    `;
+    addProfileLine(
+        translations[currentLanguage].name,
+        activeProfile.name
+    );
 
-    const availabilityBtn = document.getElementById("toggle-availability-btn");
+    addProfileLine(
+        translations[currentLanguage].role,
+        activeProfile.role === "craftsman"
+            ? translations[currentLanguage].craftsman
+            : translations[currentLanguage].worker
+    );
+
+    addProfileLine(
+        translations[currentLanguage].city,
+        getProfileNames(profileCities, CITIES)
+    );
+
+    addProfileLine(
+        translations[currentLanguage].job,
+        getProfileNames(profileJobs, availableJobs)
+    );
+
+    addProfileLine(
+        translations[currentLanguage].phone,
+        activeProfile.phone
+    );
+
+    addProfileLine(
+        translations[currentLanguage].description,
+        activeProfile.description
+    );
+
+    const availabilityText = document.createElement("p");
+    availabilityText.textContent = activeProfile.is_available
+        ? translations[currentLanguage].available
+        : translations[currentLanguage].unavailable;
+
+    myProfileDetails.appendChild(availabilityText);
+
+    const availabilityBtn = document.createElement("button");
+    availabilityBtn.id = "toggle-availability-btn";
+    availabilityBtn.type = "button";
+    availabilityBtn.textContent = activeProfile.is_available
+        ? translations[currentLanguage].setNotAvailable
+        : translations[currentLanguage].setAvailable;
+
+    myProfileDetails.appendChild(availabilityBtn);
 
     availabilityBtn.addEventListener("click", async function() {
 
@@ -183,12 +222,8 @@ function renderMyProfileDetails() {
 
         const newAvailability = !activeProfile.is_available;
 
-
         console.log("OLD VALUE:", activeProfile.is_available);
-console.log("NEW VALUE:", newAvailability);
-
-
-
+        console.log("NEW VALUE:", newAvailability);
 
         const { data: updatedProfile, error } = await supabase
             .from("profiles")
@@ -208,8 +243,6 @@ console.log("NEW VALUE:", newAvailability);
         activeProfile = updatedProfile;
 
         console.log("VALUE SAVED IN DATABASE:", updatedProfile.is_available);
-
-        
 
         renderMyProfileDetails();
     });
@@ -310,7 +343,13 @@ profilePhotoInput.addEventListener("change", async function() {
     }
 
     // Create a folder and filename for this user
-    const filePath = `${activeUser.id}/profile.${file.name.split(".").pop()}`;
+    const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+}[file.type];
+
+const filePath = `${activeUser.id}/profile.${extension}`;
 
     // Upload the photo to Supabase Storage
     const { error: uploadError } = await supabase.storage
@@ -529,8 +568,26 @@ async function openUserPage(user) {
 const profilePhoto = document.getElementById("my-profile-photo");
 
 if (activeProfile.photo_url) {
-    profilePhoto.src = activeProfile.photo_url;
-    profilePhoto.hidden = false;
+    try {
+        const photoUrl = new URL(activeProfile.photo_url);
+
+        if (
+            photoUrl.protocol === "https:" &&
+            photoUrl.origin === "https://dvfsaroyphvofyfyoodk.supabase.co" &&
+            photoUrl.pathname.startsWith(
+                "/storage/v1/object/public/profile-photos/"
+            )
+        ) {
+            profilePhoto.src = photoUrl.href;
+            profilePhoto.hidden = false;
+        } else {
+            profilePhoto.hidden = true;
+        }
+
+    } catch (error) {
+        profilePhoto.hidden = true;
+    }
+
 } else {
     profilePhoto.hidden = true;
 }
@@ -719,6 +776,31 @@ editProfileForm.addEventListener("submit", async function(event) {
     if (!activeProfile || !activeUser) return;
 
     // Collect all checked professions
+
+    // Accept Iraqi mobile and landline numbers
+const phone = document.getElementById("edit-phone").value
+    .trim();
+
+const phoneDigits = phone.replace(/\D/g, "");
+
+let nationalNumber = phoneDigits;
+
+if (nationalNumber.startsWith("00964")) {
+    nationalNumber = nationalNumber.slice(5);
+} else if (nationalNumber.startsWith("964")) {
+    nationalNumber = nationalNumber.slice(3);
+} else if (nationalNumber.startsWith("0")) {
+    nationalNumber = nationalNumber.slice(1);
+}
+
+if (!/^\d{8,10}$/.test(nationalNumber)) {
+    showNotification(
+        translations[currentLanguage].invalidIraqiPhone,
+        "error"
+    );
+    return;
+}
+
 const selectedJobs = Array.from(
     document.querySelectorAll('input[name="edit-jobs"]:checked')
 ).map(function(checkbox) {
@@ -746,11 +828,51 @@ showNotification(translations[currentLanguage].cityRequired, "error");
 }
 
 
+// Check that the selected role is valid
+const selectedRole = editRoleSelect.value;
+
+if (!["craftsman", "worker"].includes(selectedRole)) {
+    showNotification(translations[currentLanguage].roleRequired, "error");
+    return;
+}
+
+// Check that all selected jobs belong to the selected role
+const validJobs = selectedRole === "craftsman"
+    ? CRAFTSMEN_JOBS
+    : WORKERS_JOBS;
+
+const validJobIds = validJobs.map(function(job) {
+    return job.id;
+});
+
+if (!selectedJobs.every(function(jobId) {
+    return validJobIds.includes(jobId);
+})) {
+    showNotification(translations[currentLanguage].jobRequired, "error");
+    return;
+}
+
+// Check that all selected cities are valid
+const validCityIds = CITIES.flatMap(function(governorate) {
+    return governorate.places.map(function(place) {
+        return place.id;
+    });
+});
+
+if (!selectedCities.every(function(cityId) {
+    return validCityIds.includes(cityId);
+})) {
+    showNotification(translations[currentLanguage].cityRequired, "error");
+    return;
+}
+
 
 
 
 // Prepare the updated profile
 const updatedProfile = {
+    role: selectedRole,
+
     name: document.getElementById("edit-name").value.trim(),
 
     // Save all selected cities
