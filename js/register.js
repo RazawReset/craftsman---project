@@ -167,8 +167,8 @@ if (!/^\d{8,10}$/.test(nationalNumber)) {
     return;
 }
 
-// Save the cleaned phone number
-profileData.phone = phoneDigits;
+// Save the phone number in one standard Iraqi format
+profileData.phone = "0" + nationalNumber;
 
 // Check if the phone number already exists
 const exists = await phoneExists(profileData.phone);

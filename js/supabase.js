@@ -3,9 +3,9 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = "https://dvfsaroyphvofyfyoodk.supabase.co";
 
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2ZnNhcm95cGh2b2Z5Znlvb2RrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzQxMDUsImV4cCI6MjExMjA1MDEwNX0.RWVU_RdPQY9p1I_oNsGQ_Yn3d_XNrhL_D7lqq1D1bLY";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Ml_XNyeHAMOijhBL_nFaKg_Jg_3SjdM";
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 
 

@@ -11,6 +11,17 @@
 <div id="notifications-container"></div>
 
 <header>
+
+    <button id="menu-toggle" class="menu-toggle"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+</button>
+
+
     <button id="show-search-btn" type="button" data-i18n="search">
         گەڕان
     </button>
@@ -220,7 +231,7 @@
              بەخێربێیت بۆ بەشی تۆمارکردن!
     </p>
    
-  <form id="register-form" autocomplete="off">
+  <form id="register-form" autocomplete="off" novalidate>
       <label for="reg-role" data-i18n="role">جۆر</label>
       <select id="reg-role" required>
     <option value="" data-i18n="choose">هەڵبژێرە</option>
@@ -242,10 +253,12 @@
 
 
          <label for="reg-phone" data-i18n="phone">ژمارەی مۆبایل</label>
-        <input id="reg-phone" type="tel" placeholder="07701234567"
-          inputmode="numeric"
-          minlength="11"  maxlength="11" pattern="(?:075(?:[01][0-9]|20)|077(?:[0-7][0-9]|8[01])|078(?:[0-7][0-9]|8[0-8])|0nnn790[1-6])[0-9]{6}"
-          />
+        <input
+    id="reg-phone"
+    type="tel"
+    placeholder="07701234567"
+    inputmode="numeric"
+/>
 
       
 

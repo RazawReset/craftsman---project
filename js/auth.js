@@ -887,7 +887,7 @@ const updatedProfile = {
     // Keep the old profession column updated
     job: selectedJobs[0],
 
-    phone: document.getElementById("edit-phone").value.trim(),
+    phone: "0" + nationalNumber,
     description: document.getElementById("edit-description").value.trim()
 };
 
@@ -923,37 +923,81 @@ renderMyProfileDetails();
 });
 
 
+
 // Delete profile
 deleteProfileBtn.addEventListener("click", async function() {
 
     if (!activeProfile || !activeUser) return;
 
-  const confirmed = await showConfirm(
-    () => translations[currentLanguage].profileDeleteConfirm
-);
+    const confirmed = await showConfirm(
+        () => translations[currentLanguage].profileDeleteConfirm
+    );
 
-if (!confirmed) return;
+    if (!confirmed) return;
 
+    // Remember the photo path before deleting the profile
+    const oldPhotoUrl = activeProfile.photo_url;
 
+    // Delete the professional profile
     const { error } = await supabase
         .from("profiles")
         .delete()
         .eq("id", activeProfile.id)
         .eq("user_id", activeUser.id);
 
-   if (error) {
-    console.error("Error deleting profile:", error);
+    if (error) {
+        console.error("Error deleting profile:", error);
+        showNotification(
+            translations[currentLanguage].profileUpdateError,
+            "error"
+        );
+        return;
+    }
 
-    showNotification(translations[currentLanguage].profileUpdateError, "error");
-    return;
-}
+    // Delete the old photo from Storage
+    if (oldPhotoUrl) {
 
-    showNotification(translations[currentLanguage].profileDeleteSuccess, "success");
+        const extension = oldPhotoUrl
+            .split("?")[0]
+            .split(".")
+            .pop();
+
+        const filePath = `${activeUser.id}/profile.${extension}`;
+
+        const { error: photoError } = await supabase.storage
+            .from("profile-photos")
+            .remove([filePath]);
+
+        if (photoError) {
+            console.error("Error deleting profile photo:", photoError);
+
+            showNotification(
+                "Profile deleted, but the old photo could not be deleted.",
+                "error"
+            );
+        }
+    }
+
+    showNotification(
+        translations[currentLanguage].profileDeleteSuccess,
+        "success"
+    );
 
     activeProfile = null;
 
     myProfileSection.hidden = true;
-    searchSection.hidden = false;
+    searchSection.hidden = true;
+    publicProfileSection.hidden = true;
+    registerSection.hidden = true;
+
+    accountSection.hidden = false;
+    accountChoices.hidden = true;
+    customerAccountInfo.hidden = false;
+
+    signupForm.hidden = true;
+    loginForm.hidden = true;
+    backToAccountBtn.hidden = true;
+
 });
 
 
@@ -1016,7 +1060,31 @@ customerSignOutBtn.addEventListener("click", async function() {
 
 
 // Create a professional profile
-createProfessionalProfileBtn.addEventListener("click", function() {
+createProfessionalProfileBtn.addEventListener("click", async function() {
+
+    if (!activeUser) {
+        showNotification("Please sign in first.", "error");
+        return;
+    }
+
+    // Check whether this user already has a professional profile
+    const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("user_id", activeUser.id)
+        .maybeSingle();
+
+    if (error) {
+        console.error("Profile check failed:", error);
+        showNotification("Could not check your profile.", "error");
+        return;
+    }
+
+    if (profile) {
+        showNotification("You already have a professional profile.", "error");
+        await openUserPage(activeUser);
+        return;
+    }
 
     accountSection.hidden = true;
     customerAccountInfo.hidden = true;
