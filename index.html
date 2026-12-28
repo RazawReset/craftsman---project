@@ -4,50 +4,100 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
-  <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/hero.css">
+
+
+
+      <link rel="stylesheet" href="css/footer.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a4350">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 <body>
   
 <div id="notifications-container"></div>
 
-<header>
+<header class="app-header">
 
-    <button id="menu-toggle" class="menu-toggle"
-        type="button"
-        aria-label="Open menu"
-        aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-</button>
-
-
-    <button id="show-search-btn" type="button" data-i18n="search">
-        گەڕان
+    <!-- Hamburger button -->
+    <button id="menu-toggle"
+            class="menu-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
     </button>
 
-    <button id="show-account-btn" data-i18n="myAccount">
-    هەژماری من
-    </button>
+    <!-- Navigation menu -->
+    <div id="header-menu" class="header-menu">
 
-    <div id="language-buttons">
-        <button type="button" class="language-btn" data-lang="ku">
-            کوردی
+        <button id="show-search-btn"
+                type="button"
+                data-i18n="search">
+            گەڕان
         </button>
 
-        <button type="button" class="language-btn" data-lang="ar">
-            العربية
+        <button id="show-account-btn"
+                type="button"
+                data-i18n="myAccount">
+            هەژماری من
         </button>
 
-        <button type="button" class="language-btn" data-lang="en">
-            English
-        </button>
+        <div id="language-buttons">
+
+            <button type="button" class="language-btn" data-lang="ku">
+                کوردی
+            </button>
+
+            <button type="button" class="language-btn" data-lang="ar">
+                العربية
+            </button>
+
+            <button type="button" class="language-btn" data-lang="en">
+                English
+            </button>
+
+        </div>
+
     </div>
+
 </header>
 
  
 
    <section id="search-section">
+
+
+
+   <div class="hero">
+  <div>
+    <h2 data-i18n="heroTitle">وەستا و کرێکار لە نزیک خۆت بدۆزەرەوە</h2>
+    <p data-i18n="heroText">پیشە و شار هەڵبژێرە، پاشان ڕاستەوخۆ پەیوەندی بکە.</p>
+  </div>
+  <div class="hero-show">
+    <figure class="hero-slide">
+      <img src="images/oldman1.jpg" alt="">
+      <figcaption data-i18n="heroBlacksmith">ئاسنگەر</figcaption>
+    </figure>
+    <figure class="hero-slide">
+      <img src="images/women.jpg" alt="">
+      <figcaption data-i18n="heroPainter">بۆیاخچی</figcaption>
+    </figure>
+    <figure class="hero-slide">
+      <img src="images/woods.jpg" alt="">
+      <figcaption data-i18n="heroCarpenter">دارتاش</figcaption>
+    </figure>
+  </div>
+</div>
+
+
               <h1 data-i18n="search">گەڕان</h1>
 
      
@@ -359,6 +409,9 @@
             دروستکردنی هەژمار
         </button>
 
+        <p id="signup-message" data-i18n="checkEmail" hidden>
+    تکایە ئیمەیڵەکەت بپشکنە و هەژمارەکەت پشتڕاست بکەرەوە.
+</p>
     </form>
 
     <!-- SIGN IN FORM -->
@@ -418,5 +471,6 @@
 <script type="module" src="./js/search.js"></script>
 <script type="module" src="./js/translations.js"></script>
 <script type="module" src="./js/auth.js"></script>
+<script type="module" src="./js/extras.js"></script>
 </body>
 </html>

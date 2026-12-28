@@ -1,0 +1,115 @@
+/* 4. PAGES */
+
+/* Shared page container */
+body > section {
+    max-width: 1100px;
+    margin-inline: auto;
+    padding: 1.5rem var(--space) 4rem;
+}
+
+/* Forms and narrow pages */
+#register-section, #account-section, #my-profile-section,
+#reset-password-section, #public-profile-section { max-width: 640px; }
+
+form, #account-choices, #signup-type-choices, #customer-account-info,
+#my-profile-section:not([hidden]), #write-review-section {
+    display: grid;
+    gap: .75rem;
+}
+#my-profile-section { justify-items: stretch; }
+label { font-weight: 600; }
+
+/* ---------- Search ---------- */
+#search-section { display: grid; gap: .6rem; align-content: start; }
+
+#suggestions-list {
+    max-height: 220px;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: var(--radius);
+}
+#suggestions-list:empty { display: none; }
+#suggestions-list div { padding: .5rem .8rem; border-bottom: 1px solid var(--line); cursor: pointer; }
+#suggestions-list div:hover { background: #e3eff0; }
+
+#results-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--space);
+    margin-top: 1rem;
+}
+
+@media (min-width: 700px) {
+    #search-section { grid-template-columns: repeat(3, 1fr); }
+    #search-section > h1, #search-section > label, #filter-role,
+    #search-input, #suggestions-list, #results-list { grid-column: 1 / -1; }
+}
+
+/* ---------- Profile cards ---------- */
+#results-list > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    column-gap: .5rem;
+    padding: var(--space);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--primary);
+    border-radius: var(--radius);
+}
+#results-list > div > * { grid-column: 1 / -1; }
+
+.profile-card-photo { width: 80px; height: 80px; object-fit: cover; border-radius: 50%; }
+
+#results-list a {
+    grid-column: auto;
+    order: 1;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    margin-block: .5rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--ink);
+    border-radius: var(--radius);
+}
+#results-list a[href^="https://wa.me"] { background: var(--success); }
+.view-profile-btn { order: 2; margin-bottom: .5rem; }
+.share-profile-btn { order: 3; }
+
+/* ---------- Public and own profile ---------- */
+#public-profile-details, #my-profile-details, #reviews-list > div {
+    padding: var(--space);
+    margin-block: var(--space);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+#public-profile-details img, #my-profile-photo {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+#my-profile-photo { justify-self: center; }
+
+/* ---------- Reviews ---------- */
+#reviews-list button { margin-inline-end: .5rem; }
+#reviews-list > div > div { display: grid; gap: .5rem; margin-top: .5rem; }
+
+#rating-stars { display: flex; gap: .25rem; }
+#rating-stars button {
+    flex: 1;
+    max-width: 52px;
+    padding: 0;
+    font-size: 1.8rem;
+    color: #a87900;
+    border-color: var(--line);
+}
+
+/* ---------- City and job checklists ---------- */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: .4rem; }
+summary { padding: .65rem .8rem; font-weight: 600; cursor: pointer; }
+details label { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding-inline: 1.25rem; font-weight: 400; }
+details[open] summary { border-bottom: 1px solid var(--line); }

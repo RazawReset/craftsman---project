@@ -511,25 +511,26 @@ signupForm.addEventListener("submit", async function(event) {
     const email = document.getElementById("signup-email").value.trim();
     const password = document.getElementById("signup-password").value;
 
-    // Remember the professional the customer wants to review
     if (reviewReturnProfileId) {
         sessionStorage.setItem("reviewReturnProfileId", reviewReturnProfileId);
     }
 
-    
-    
-    const { error } = await supabase.auth.signUp({
-    email: email,
-    password: password
-});
-
+    const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: { emailRedirectTo: location.origin + location.pathname }
+    });
 
     if (error) {
         showNotification(translations[currentLanguage].signupError, "error");
         return;
     }
 
-showNotification(translations[currentLanguage].accountCreated, "success");
+    document.getElementById("signup-message").hidden = Boolean(data.session);
+
+    if (data.session) {
+        showNotification(translations[currentLanguage].accountCreated, "success");
+    }
 
     signupForm.reset();
 });
@@ -638,43 +639,34 @@ loginForm.addEventListener("submit", async function(event) {
     });
 
     if (error) {
-       showNotification(translations[currentLanguage].loginError, "error");
+        const key = error.code === "email_not_confirmed" ? "checkEmail" : "loginError";
+        showNotification(translations[currentLanguage][key], "error");
         return;
     }
 
-   
     showNotification(translations[currentLanguage].loginSuccess, "success");
+    activeUser = data.user;
 
-// Remember the signed-in customer
-activeUser = data.user;
+    // If they came here to write a review, go back to that profile
+    if (reviewReturnProfileId) {
+        activeProfile = null;
 
-// If they came here to write a review
-if (reviewReturnProfileId) {
+        accountSection.hidden = true;
+        registerSection.hidden = true;
+        myProfileSection.hidden = true;
+        searchSection.hidden = true;
+        publicProfileSection.hidden = false;
 
-    activeProfile = null;
+        window.dispatchEvent(new CustomEvent("returnToReviewProfile", {
+            detail: { profileId: reviewReturnProfileId }
+        }));
 
-    accountSection.hidden = true;
-    registerSection.hidden = true;
-    myProfileSection.hidden = true;
-    searchSection.hidden = true;
+        reviewReturnProfileId = null;
+        sessionStorage.removeItem("reviewReturnProfileId");
+        return;
+    }
 
-   // Return to the professional's public profile
-publicProfileSection.hidden = false;
-
-window.dispatchEvent(new CustomEvent("returnToReviewProfile", {
-    detail: { profileId: reviewReturnProfileId }
-}));
-
-reviewReturnProfileId = null;
-sessionStorage.removeItem("reviewReturnProfileId");
-return;
-}
-
-
-
-// Otherwise, use the normal account flow
-await openUserPage(data.user);
-
+    await openUserPage(data.user);
 });
 
 
@@ -1178,5 +1170,11 @@ supabase.auth.onAuthStateChange(function(event, session) {
 
 
 
-
-restoreUserPage();
+restoreUserPage().then(function () {
+    const id = new URLSearchParams(location.search).get("profile");
+    if (id) {
+        window.dispatchEvent(new CustomEvent("returnToReviewProfile", {
+            detail: { profileId: id }
+        }));
+    }
+});

@@ -1,0 +1,43 @@
+/* 5. BEAUTY AND ANIMATION */
+
+/* Soft depth */
+#results-list > div { box-shadow: 0 2px 8px rgb(20 48 61 / .08); }
+.app-dialog, .app-notification { box-shadow: 0 10px 30px rgb(10 30 38 / .25); }
+
+/* All movement is off for people who turn on "reduce motion" */
+@media (prefers-reduced-motion: no-preference) {
+
+    button, #results-list a, input, select, textarea {
+        transition: background-color .2s, border-color .2s, transform .15s;
+    }
+    button:active:not(:disabled), #results-list a:active { transform: scale(.96); }
+
+    /* Pages fade in when you open them */
+    body > section:not([hidden]) { animation: rise .35s ease-out backwards; }
+
+    /* Phone menu, checklists, messages, dialog */
+    .header-menu.menu-open { animation: drop .25s ease-out; }
+    details[open] > label { animation: drop .2s ease-out; }
+    .app-notification { animation: rise .3s ease-out; }
+    .app-dialog { animation: pop .2s ease-out; }
+
+    /* The measuring tape unrolls once */
+    .app-header::after { animation: tape-ltr .9s ease-out; }
+    [dir="rtl"] .app-header::after { animation-name: tape-rtl; }
+}
+
+/* Lift cards with a mouse (not on touch screens) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    #results-list > div { transition: transform .2s, box-shadow .2s; }
+    #results-list > div:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgb(20 48 61 / .15);
+    }
+    #rating-stars button:hover { transform: scale(1.12); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes pop  { from { opacity: 0; transform: scale(.92); } }
+@keyframes tape-ltr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes tape-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }

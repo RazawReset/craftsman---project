@@ -246,5 +246,32 @@ window.addEventListener("languageChanged", function(event) {
 
 
 
+// ========================================
+// HAMBURGER MENU
+// ========================================
 
+const menuToggle = document.getElementById("menu-toggle");
+const headerMenu = document.getElementById("header-menu");
+
+menuToggle.addEventListener("click", function () {
+
+    const isOpen = headerMenu.classList.toggle("menu-open");
+
+    menuToggle.setAttribute("aria-expanded", isOpen);
+
+    menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close menu" : "Open menu"
+    );
+
+});
+
+// Close the phone menu after choosing something
+headerMenu.addEventListener("click", function (event) {
+    if (!event.target.closest("button")) return;
+
+    headerMenu.classList.remove("menu-open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open menu");
+});
 

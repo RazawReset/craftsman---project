@@ -1,0 +1,66 @@
+/* 2. HEADER AND MENU (phone first) */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: .5rem var(--space) calc(.5rem + 8px);
+    background: var(--primary-dark);
+}
+
+/* Yellow measuring-tape edge */
+.app-header::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 8px;
+    background:
+        repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 12px)
+        bottom / 100% 4px no-repeat,
+        var(--accent);
+}
+
+.menu-toggle {
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: transparent;
+    border-color: transparent;
+}
+.menu-toggle span { width: 24px; height: 3px; background: #fff; border-radius: 2px; }
+
+.header-menu { display: none; width: 100%; gap: .5rem; padding-block: .5rem; }
+.header-menu.menu-open { display: grid; }
+
+#language-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; }
+
+.header-menu button { background: transparent; color: #fff; border-color: rgb(255 255 255 / .35); }
+.header-menu button:hover { background: rgb(255 255 255 / .15); }
+
+/* Tablet and computer: normal menu bar */
+@media (min-width: 768px) {
+    .menu-toggle { display: none; }
+    .header-menu, .header-menu.menu-open {
+        display: flex;
+        align-items: center;
+        max-width: 1100px;
+        margin-inline: auto;
+    }
+    #language-buttons { margin-inline-start: auto; }
+}
+.menu-toggle:hover { background: rgb(255 255 255 / .15); }
+
+/* Small phones: compact menu */
+.header-menu button { white-space: nowrap; padding-inline: .4rem; }
+
+@media (max-width: 767px) {
+    .app-header { padding: .25rem .75rem calc(.25rem + 8px); }
+    .header-menu.menu-open { grid-template-columns: 1fr 1fr; }
+    #language-buttons { grid-column: 1 / -1; }
+}

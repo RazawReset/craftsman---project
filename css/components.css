@@ -1,0 +1,80 @@
+/* 3. COMPONENTS: buttons, inputs, messages, dialog */
+button, input, select, textarea {
+    font: inherit;
+    font-size: 1rem;          /* 16px stops iPhone zooming on inputs */
+    min-height: 44px;         /* easy to tap */
+    border-radius: var(--radius);
+}
+
+input, select, textarea {
+    width: 100%;
+    min-width: 0;
+    padding: .55rem .8rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; accent-color: var(--primary); }
+input[type="file"] { border-style: dashed; }
+
+button {
+    padding: .5rem 1rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--surface);
+    border: 1px solid var(--primary);
+    cursor: pointer;
+}
+button:hover { background: #e3eff0; }
+button:disabled { opacity: .55; cursor: wait; }
+
+/* Main actions */
+button[type="submit"], #submit-review-btn, .view-profile-btn,
+#show-login-btn, .app-dialog button:first-of-type {
+    color: #fff;
+    background: var(--primary);
+}
+button[type="submit"]:hover, #submit-review-btn:hover, .view-profile-btn:hover,
+#show-login-btn:hover, .app-dialog button:first-of-type:hover { background: var(--primary-dark); }
+
+#delete-profile-btn { color: var(--danger); border-color: var(--danger); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Messages */
+#notifications-container {
+    position: fixed;
+    bottom: var(--space);
+    inset-inline: var(--space);
+    z-index: 40;
+    display: grid;
+    gap: .5rem;
+    max-width: 420px;
+    margin-inline: auto;
+}
+.app-notification { padding: .75rem 1rem; color: #fff; background: var(--ink); border-radius: var(--radius); }
+.app-notification.success { background: var(--success); }
+.app-notification.error { background: var(--danger); }
+
+/* Confirm window */
+.app-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: var(--space);
+    background: rgb(10 30 38 / .6);
+}
+.app-dialog {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    width: min(100%, 380px);
+    padding: 1.25rem;
+    background: var(--surface);
+    border-radius: 16px;
+}
+.app-dialog p { width: 100%; }
+.app-dialog button { flex: 1; }

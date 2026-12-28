@@ -151,6 +151,14 @@ signOutError: "هەڵە لە چوونەدەرەوەدا ڕوویدا",
 profileLoadError: "هەڵە لە بارکردنی پرۆفایلدا ڕوویدا",
 
 profileRequiredForPhoto: "تکایە سەرەتا پرۆفایلێکی پیشەیی دروست بکە.",
+roleRequired: "تکایە جۆری کار هەڵبژێرە", 
+heroTitle: "وەستا و کرێکار لە نزیک خۆت بدۆزەرەوە",
+heroText: "پیشە و شار هەڵبژێرە، پاشان ڕاستەوخۆ پەیوەندی بکە.",
+heroElectrician: "کارەباچی", heroPlumber: "بۆریچی",
+heroPainter: "بۆیاخچی", heroCarpenter: "دارتاش",
+heroBlacksmith: "ئاسنگەر", 
+
+checkEmail: "تکایە ئیمەیڵەکەت بپشکنە و هەژمارەکەت پشتڕاست بکەرەوە.",  
 
 
     },
@@ -313,6 +321,15 @@ profileLoadError: "حدث خطأ أثناء تحميل الملف الشخصي",
 
 profileRequiredForPhoto: "يرجى إنشاء ملفك المهني أولاً.",
 
+roleRequired: "يرجى اختيار نوع العمل",
+
+heroTitle: "اعثر على حرفي أو عامل بالقرب منك",
+heroText: "اختر المهنة والمدينة، ثم اتصل مباشرة.",
+heroElectrician: "كهربائي", heroPlumber: "سباك",
+heroPainter: "صباغ", heroCarpenter: "نجار",
+heroBlacksmith: "حداد",
+
+checkEmail: "يرجى التحقق من بريدك الإلكتروني وتأكيد حسابك.",
 
     },
 
@@ -466,6 +483,16 @@ profileLoadError: "An error occurred while loading the profile",
 
 
 profileRequiredForPhoto: "Please create your professional profile first.",
+roleRequired: "Please choose a role",
+
+
+heroTitle: "Find a craftsman or worker near you",
+heroText: "Choose a job and a city, then contact them directly.",
+heroElectrician: "Electrician", heroPlumber: "Plumber",
+heroPainter: "Painter", heroCarpenter: "Carpenter",
+heroBlacksmith: "Blacksmith",
+
+checkEmail: "Please check your email and confirm your account.",
 
     }
 

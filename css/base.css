@@ -1,0 +1,39 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap");
+
+:root {
+    /* Change these to change the whole app */
+    --primary: #0f5c6e;
+    --primary-dark: #0a4350;
+    --accent: #e8751a;      /* safety orange */
+    --ink: #14303d;
+    --muted: #566b75;
+    --bg: #f1f5f5;
+    --surface: #ffffff;
+    --line: #d3dfe1;
+    --danger: #b3261e;
+    --success: #1d7a46;
+    --radius: 10px;
+    --space: 1rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Keeps your hidden sections hidden, even when they use flex or grid */
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    font-family: "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+    overflow-wrap: anywhere;
+}
+
+h1, h2, h3 { line-height: 1.4; margin: 0 0 .5rem; }
+h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.1rem; }
+p  { margin: 0 0 .5rem; }
+img { max-width: 100%; }

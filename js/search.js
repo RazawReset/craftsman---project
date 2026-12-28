@@ -5,7 +5,7 @@ import { supabase, fetchProfiles, listenForNewProfiles } from "./supabase.js";
 import { CRAFTSMEN_JOBS, WORKERS_JOBS, CITIES } from "./data.js";
 import { translations } from "./translations.js";
 import { showNotification, showConfirm } from "./notifications.js";
-
+import { shareLink } from "./extras.js";
 
 // ==================================
 // 1. FIND HTML ELEMENTS
@@ -1063,25 +1063,9 @@ viewProfileButton.addEventListener("click", function() {
 
         const shareButton = shareButtonElement;
 
-shareButton.addEventListener("click", async function() {
-
-   const profileText = `
-        ${translations[currentLanguage].name}: ${profile.name}
-        ${translations[currentLanguage].city}: ${getCityNames(profile)}
-        ${translations[currentLanguage].job}: ${getJobNames(profile)}
-        ${translations[currentLanguage].phone}: ${profile.phone}
-    `;
-
-    if (navigator.share) {
-        await navigator.share({
-            title: profile.name,
-            text: profileText
-        });
-    } else {
-        await navigator.clipboard.writeText(profileText);
-        showNotification(translations[currentLanguage].profileCopied, "success");
-    }
-
+shareButton.addEventListener("click", function () {
+    const url = `${location.origin}${location.pathname}?profile=${profile.id}`;
+    shareLink(`${profile.name} - ${getJobNames(profile)}`, url);
 });
 
         resultsList.append(card);
